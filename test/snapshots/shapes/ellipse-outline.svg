@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220" width="220" height="220" role="img" aria-label="Vector poster" preserveAspectRatio="xMidYMid meet">
+<defs>
+<clipPath id="ID0-region-A" clipPathUnits="userSpaceOnUse">
+<rect fill="white" x="20" y="20" width="120" height="120"/>
+</clipPath>
+<clipPath id="ID0-region-B" clipPathUnits="userSpaceOnUse">
+<rect fill="white" x="80" y="80" width="120" height="120"/>
+</clipPath>
+<clipPath id="ID0-region-O" clipPathUnits="userSpaceOnUse">
+<circle fill="white" cx="150" cy="70" r="50"/>
+</clipPath>
+<clipPath id="ID0-region-T" clipPathUnits="userSpaceOnUse">
+<polygon fill="white" points="20,200 110,30 200,200"/>
+</clipPath>
+<clipPath id="ID0-shape-ellipse" clipPathUnits="userSpaceOnUse">
+<ellipse fill="white" cx="110" cy="110" rx="95" ry="60"/>
+</clipPath>
+<mask id="ID0-vis-ellipse" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="220" height="220">
+<rect x="0" y="0" width="220" height="220" fill="black"/>
+<rect x="0" y="0" width="220" height="220" fill="white"/>
+</mask>
+<mask id="ID0-mat-ellipse" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="220" height="220">
+<rect x="0" y="0" width="220" height="220" fill="white"/>
+</mask>
+</defs>
+<rect x="0" y="0" width="220" height="220" fill="#f2e8cf"/>
+<g data-object="ellipse">
+<g mask="url(#ID0-vis-ellipse)">
+<g clip-path="url(#ID0-shape-ellipse)">
+<g mask="url(#ID0-mat-ellipse)">
+<ellipse fill="#dfad42" cx="110" cy="110" rx="95" ry="60"/>
+</g>
+</g>
+</g>
+<g clip-path="url(#ID0-shape-ellipse)">
+<rect fill="none" stroke="#ffffff" stroke-width="4" x="20" y="20" width="120" height="120"/>
+</g>
+</g>
+</svg>

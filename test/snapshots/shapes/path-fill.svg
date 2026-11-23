@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220" width="220" height="220" role="img" aria-label="Vector poster" preserveAspectRatio="xMidYMid meet">
+<defs>
+<clipPath id="ID0-region-A" clipPathUnits="userSpaceOnUse">
+<rect fill="white" x="20" y="20" width="120" height="120"/>
+</clipPath>
+<clipPath id="ID0-region-B" clipPathUnits="userSpaceOnUse">
+<rect fill="white" x="80" y="80" width="120" height="120"/>
+</clipPath>
+<clipPath id="ID0-region-O" clipPathUnits="userSpaceOnUse">
+<circle fill="white" cx="150" cy="70" r="50"/>
+</clipPath>
+<clipPath id="ID0-region-T" clipPathUnits="userSpaceOnUse">
+<polygon fill="white" points="20,200 110,30 200,200"/>
+</clipPath>
+<clipPath id="ID0-shape-path" clipPathUnits="userSpaceOnUse">
+<path fill="white" d="M 10 180 L 180 10 L 210 40 L 40 210 Z"/>
+</clipPath>
+<mask id="ID0-vis-path" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="220" height="220">
+<rect x="0" y="0" width="220" height="220" fill="black"/>
+<rect x="0" y="0" width="220" height="220" fill="white"/>
+</mask>
+<mask id="ID0-mat-path" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="220" height="220">
+<rect x="0" y="0" width="220" height="220" fill="white"/>
+<g clip-path="url(#ID0-region-A)">
+<rect x="0" y="0" width="220" height="220" fill="black"/>
+</g>
+</mask>
+<mask id="ID0-pass-path-0" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="220" height="220">
+<rect x="0" y="0" width="220" height="220" fill="white"/>
+</mask>
+</defs>
+<rect x="0" y="0" width="220" height="220" fill="#f2e8cf"/>
+<g data-object="path">
+<g mask="url(#ID0-vis-path)">
+<g clip-path="url(#ID0-shape-path)">
+<g mask="url(#ID0-mat-path)">
+<path fill="#252c29" d="M 10 180 L 180 10 L 210 40 L 40 210 Z"/>
+</g>
+<g mask="url(#ID0-pass-path-0)">
+<g clip-path="url(#ID0-region-A)">
+<rect x="0" y="0" width="220" height="220" fill="#f4db83"/>
+</g>
+</g>
+</g>
+</g>
+</g>
+</svg>

@@ -1,0 +1,8 @@
+{
+  "name": "postermask",
+  "private": true,
+  "scripts": {
+    "test": "node --test",
+    "test:update": "UPDATE=1 node --test"
+  }
+}

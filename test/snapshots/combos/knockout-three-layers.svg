@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220" width="220" height="220" role="img" aria-label="Vector poster" preserveAspectRatio="xMidYMid meet">
+<defs>
+<clipPath id="ID0-region-A" clipPathUnits="userSpaceOnUse">
+<rect fill="white" x="20" y="20" width="120" height="120"/>
+</clipPath>
+<clipPath id="ID0-region-B" clipPathUnits="userSpaceOnUse">
+<rect fill="white" x="80" y="80" width="120" height="120"/>
+</clipPath>
+<clipPath id="ID0-region-O" clipPathUnits="userSpaceOnUse">
+<circle fill="white" cx="150" cy="70" r="50"/>
+</clipPath>
+<clipPath id="ID0-region-T" clipPathUnits="userSpaceOnUse">
+<polygon fill="white" points="20,200 110,30 200,200"/>
+</clipPath>
+<clipPath id="ID0-shape-back" clipPathUnits="userSpaceOnUse">
+<rect fill="white" x="30" y="30" width="160" height="160"/>
+</clipPath>
+<clipPath id="ID0-shape-mid" clipPathUnits="userSpaceOnUse">
+<ellipse fill="white" cx="110" cy="110" rx="95" ry="60"/>
+</clipPath>
+<clipPath id="ID0-shape-top" clipPathUnits="userSpaceOnUse">
+<polygon fill="white" points="110,15 205,200 15,200"/>
+</clipPath>
+<mask id="ID0-vis-back" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="220" height="220">
+<rect x="0" y="0" width="220" height="220" fill="black"/>
+<rect x="0" y="0" width="220" height="220" fill="white"/>
+</mask>
+<mask id="ID0-mat-back" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="220" height="220">
+<rect x="0" y="0" width="220" height="220" fill="white"/>
+</mask>
+<mask id="ID0-vis-mid" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="220" height="220">
+<rect x="0" y="0" width="220" height="220" fill="black"/>
+<rect x="0" y="0" width="220" height="220" fill="white"/>
+</mask>
+<mask id="ID0-mat-mid" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="220" height="220">
+<rect x="0" y="0" width="220" height="220" fill="white"/>
+</mask>
+<mask id="ID0-vis-top" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="220" height="220">
+<rect x="0" y="0" width="220" height="220" fill="black"/>
+<rect x="0" y="0" width="220" height="220" fill="white"/>
+</mask>
+<mask id="ID0-mat-top" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="220" height="220">
+<rect x="0" y="0" width="220" height="220" fill="white"/>
+<g clip-path="url(#ID0-region-B)">
+<rect x="0" y="0" width="220" height="220" fill="black"/>
+</g>
+</mask>
+<mask id="ID0-pass-top-0" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="220" height="220">
+<rect x="0" y="0" width="220" height="220" fill="white"/>
+</mask>
+<pattern id="ID0-pattern-top-grid-0" patternUnits="userSpaceOnUse" width="12" height="12">
+<path d="M 0 0 H 12 M 0 0 V 12" stroke="#245985" stroke-width="2" fill="none"/>
+</pattern>
+<mask id="ID0-knock-back" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="220" height="220">
+<rect x="0" y="0" width="220" height="220" fill="white"/>
+<g mask="url(#ID0-vis-top)">
+<g mask="url(#ID0-pass-top-0)">
+<g clip-path="url(#ID0-shape-top)">
+<g clip-path="url(#ID0-region-B)">
+<rect x="0" y="0" width="220" height="220" fill="black"/>
+</g>
+</g>
+</g>
+</g>
+</mask>
+<mask id="ID0-knock-mid" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="220" height="220">
+<rect x="0" y="0" width="220" height="220" fill="white"/>
+<g mask="url(#ID0-vis-top)">
+<g mask="url(#ID0-pass-top-0)">
+<g clip-path="url(#ID0-shape-top)">
+<g clip-path="url(#ID0-region-B)">
+<rect x="0" y="0" width="220" height="220" fill="black"/>
+</g>
+</g>
+</g>
+</g>
+</mask>
+</defs>
+<rect x="0" y="0" width="220" height="220" fill="#f2e8cf"/>
+<g data-object="back">
+<g mask="url(#ID0-knock-back)">
+<g mask="url(#ID0-vis-back)">
+<g clip-path="url(#ID0-shape-back)">
+<g mask="url(#ID0-mat-back)">
+<rect fill="#285c88" x="30" y="30" width="160" height="160"/>
+</g>
+</g>
+</g>
+</g>
+</g>
+<g data-object="mid">
+<g mask="url(#ID0-knock-mid)">
+<g mask="url(#ID0-vis-mid)">
+<g clip-path="url(#ID0-shape-mid)">
+<g mask="url(#ID0-mat-mid)">
+<ellipse fill="#dfad42" cx="110" cy="110" rx="95" ry="60"/>
+</g>
+</g>
+</g>
+</g>
+</g>
+<g data-object="top">
+<g mask="url(#ID0-vis-top)">
+<g clip-path="url(#ID0-shape-top)">
+<g mask="url(#ID0-mat-top)">
+<polygon fill="#245985" points="110,15 205,200 15,200"/>
+</g>
+<g mask="url(#ID0-pass-top-0)">
+<g clip-path="url(#ID0-region-B)">
+<rect x="0" y="0" width="220" height="220" fill="url(#ID0-pattern-top-grid-0)"/>
+</g>
+</g>
+</g>
+</g>
+</g>
+</svg>
