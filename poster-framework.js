@@ -1,9 +1,27 @@
 /**
- * PosterMask 1.0 — dependency-free declarative SVG scene compiler.
+ * PosterMask 1.1 — dependency-free declarative SVG scene compiler.
  *
  * This file contains NO poster examples, UI, or sample data.
  * It can be used from any plain browser page via <script src="poster-framework.js">.
- * Global API: window.PosterMask.{compile,render,download,validate}
+ *
+ * FILE LAYOUT (top to bottom)
+ *   1. SHAPES    — named geometry renderers   (rect, circle, ellipse, polygon, path, text)
+ *   2. PATTERNS  — named transparent tiles    (dots, grid, stripes, horizontal, checker, rings)
+ *   3. EFFECTS   — named cutout algorithms    (ignore, cutout, inside, pattern, fill, outline)
+ *   4. CORE      — compiler internals and the public API (rarely changes)
+ * To add a shape/pattern/effect, add an entry to its table below, or call
+ * PosterMask.defineShape / definePattern / defineEffect from outside.
+ *
+ * PUBLIC API: window.PosterMask
+ *   compile(scene) -> SVG string        render(scene, el) -> <svg>
+ *   download(scene, filename)           validate(scene) -> normalized objects
+ *   shape(type, props)                  -> object/region with the shape's defaults applied
+ *   pattern(type, props)                -> pattern definition with the pattern's defaults applied
+ *   effect(mode, region, props)         -> effect entry, e.g. effect('pattern','A',{pattern:'dots'})
+ *   shapes / patterns / effects         -> the registries ({label, defaults, ...} per name)
+ *   list()                              -> {shapes:[names], patterns:[names], effects:[names]}
+ *   defineShape / definePattern / defineEffect(name, def)
+ *   svg.{tag,num,esc}                   -> markup helpers for custom definitions
  *
  * SCENE FORMAT
  * {
@@ -20,16 +38,6 @@
  *       ] }
  *   ]
  * }
- *
- * Supported shapes: rect, circle, ellipse, polygon (points string), path (d),
- * text (x,y,text,fontSize,fontFamily,fontWeight,letterSpacing,rotate).
- * Supported effect modes:
- *   ignore  — no change; all ignore -> EXACT original geometry and fill
- *   cutout  — exclude region from the object's alpha
- *   inside  — restrict object's alpha to this region (multiple are AND)
- *   pattern — replace object's material in region with transparent SVG pattern
- *   fill    — replace object's material in region with solid color
- *   outline — add region boundary clipped to ORIGINAL object geometry
  *
  * Effects are local to objects by default. A pattern can optionally carry
  * knockout:'below': the area assigned to that pattern cuts through ALL lower
@@ -52,192 +60,308 @@
 (function (root) {
   'use strict';
 
-  const MODES = new Set(['ignore','cutout','inside','pattern','fill','outline']);
-  const SHAPES = new Set(['rect','circle','ellipse','polygon','path','text']);
-  const uid = () => 'pm' + Math.random().toString(36).slice(2,10);
-  const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
-  const num = (v, fallback=0) => Number.isFinite(Number(v)) ? Number(v) : fallback;
-  const attr = (k,v) => v == null ? '' : ` ${k}="${esc(v)}"`;
-  const tag = (name, attrs={}, inner=null) => '<'+name+Object.entries(attrs).map(([k,v])=>attr(k,v)).join('')+(inner===null? '/>': '>'+inner+'</'+name+'>');
+  /* ======================================================================
+   * 1. SHAPES
+   * Each entry: { label, defaults, render(item, common) -> SVG element string }
+   * `common` already holds fill/opacity/stroke attributes; spread it first.
+   * Shapes are used for objects, regions and background layers alike.
+   * ==================================================================== */
+  const SHAPES = {
+    rect: {
+      label: 'Rectangle', defaults: {x: 0, y: 0, width: 100, height: 100},
+      render: (it, common) => tag('rect', {...common, x: num(it.x), y: num(it.y), width: num(it.width), height: num(it.height), rx: it.rx}),
+    },
+    circle: {
+      label: 'Circle', defaults: {cx: 50, cy: 50, r: 50},
+      render: (it, common) => tag('circle', {...common, cx: num(it.cx), cy: num(it.cy), r: num(it.r)}),
+    },
+    ellipse: {
+      label: 'Ellipse', defaults: {cx: 50, cy: 50, rx: 60, ry: 40},
+      render: (it, common) => tag('ellipse', {...common, cx: num(it.cx), cy: num(it.cy), rx: num(it.rx), ry: num(it.ry)}),
+    },
+    polygon: {
+      label: 'Polygon', defaults: {points: '50,0 100,100 0,100'},
+      render: (it, common) => tag('polygon', {...common, points: it.points}),
+    },
+    path: {
+      label: 'Path', defaults: {d: 'M 0 0 H 100 V 100 Z'},
+      render: (it, common) => tag('path', {...common, d: it.d}),
+    },
+    text: {
+      label: 'Text', defaults: {x: 0, y: 48, text: 'TEXT', fontSize: 48, fontFamily: 'Arial, sans-serif', fontWeight: 800},
+      render: (it, common) => tag('text', {
+        ...common, x: num(it.x), y: num(it.y),
+        'font-size': it.fontSize || 48, 'font-family': it.fontFamily || 'Arial, sans-serif', 'font-weight': it.fontWeight || 800,
+        'letter-spacing': it.letterSpacing, 'text-anchor': it.anchor,
+        transform: it.rotate ? `rotate(${num(it.rotate)} ${num(it.x)} ${num(it.y)})` : null,
+      }, esc(it.text || '')),
+    },
+  };
+
+  /* ======================================================================
+   * 2. PATTERNS
+   * Each entry: { label, defaults, render({spacing, stroke, r, color, p}) -> tile body }
+   * The tile is a `spacing`×`spacing` cell in user space. Never paint a
+   * background rect: the gaps between marks must stay transparent.
+   * ==================================================================== */
+  const PATTERNS = {
+    dots: {
+      label: 'Dots', defaults: {spacing: 18, radius: 3.6},
+      render: ({spacing, r, color}) => tag('circle', {cx: spacing / 2, cy: spacing / 2, r, fill: color}),
+    },
+    grid: {
+      label: 'Grid', defaults: {spacing: 18, strokeWidth: 2},
+      render: ({spacing, stroke, color}) => tag('path', {d: `M 0 0 H ${spacing} M 0 0 V ${spacing}`, stroke: color, 'stroke-width': stroke, fill: 'none'}),
+    },
+    stripes: {
+      label: 'Stripes', defaults: {spacing: 18, strokeWidth: 2},
+      render: ({spacing, stroke, color}) => tag('path', {d: `M ${-spacing} ${spacing} L ${spacing} ${-spacing} M 0 ${spacing * 2} L ${spacing * 2} 0`, stroke: color, 'stroke-width': stroke * 1.7, fill: 'none'}),
+    },
+    horizontal: {
+      label: 'Lines', defaults: {spacing: 18, strokeWidth: 2},
+      render: ({spacing, stroke, color}) => tag('path', {d: `M 0 ${spacing / 2} H ${spacing}`, stroke: color, 'stroke-width': stroke, fill: 'none'}),
+    },
+    checker: {
+      label: 'Checker', defaults: {spacing: 18},
+      render: ({spacing, color}) => tag('path', {d: `M 0 0 h ${spacing / 2} v ${spacing / 2} h ${spacing / 2} v ${spacing / 2} h ${-spacing / 2} v ${-spacing / 2} h ${-spacing / 2} Z`, fill: color}),
+    },
+    rings: {
+      label: 'Rings', defaults: {spacing: 18, strokeWidth: 2},
+      render: ({spacing, stroke, color}) => tag('circle', {cx: spacing / 2, cy: spacing / 2, r: Math.max(1, spacing * .35), fill: 'none', stroke: color, 'stroke-width': stroke}),
+    },
+  };
+
+  /* ======================================================================
+   * 3. EFFECTS (cutout algorithms)
+   * Each entry declares a `stage` and the hook for that stage:
+   *   'none'       — dropped during normalization.
+   *   'visibility' — visibility(v, ctx): edit v.permitted (white = visible)
+   *                  and/or append black areas to v.removed.
+   *   'material'   — paint(ctx) -> fill value for the region; optional
+   *                  defs(ctx) -> extra <defs> markup; knockout:true lets
+   *                  knockout:'below' propagate to lower objects.
+   *   'decoration' — decorate(ctx) -> markup drawn on top, clipped to shape.
+   * Optional validate(effect, scene) throws on bad parameters.
+   * ctx: {object, effect, region, scene, clip, rect, geometry, defId(kind,key)}
+   * ==================================================================== */
+  const EFFECTS = {
+    ignore: {label: 'Ignore', stage: 'none'},
+    cutout: {
+      label: 'Cutout', stage: 'visibility',
+      visibility: (v, c) => { v.removed += c.clip(c.region, c.rect('black')); },
+    },
+    inside: {
+      label: 'Inside', stage: 'visibility',
+      visibility: (v, c) => { v.permitted = c.clip(c.region, v.permitted); },
+    },
+    pattern: {
+      label: 'Pattern', stage: 'material', knockout: true, defaults: {pattern: 'dots', knockout: 'none'},
+      validate: (e, scene) => { if (!scene.patterns?.[e.pattern]) throw new Error(`Unknown pattern: ${e.pattern}`); },
+      paint: c => `url(#${c.defId('pattern', c.effect.pattern)})`,
+      defs: c => patternSVG(c.defId('pattern', c.effect.pattern), c.scene.patterns[c.effect.pattern], c.effect.color || c.object.fill || '#111'),
+    },
+    fill: {
+      label: 'Recolor', stage: 'material', defaults: {color: '#f4db83'},
+      paint: c => c.effect.color || c.object.fill || '#000',
+    },
+    outline: {
+      label: 'Outline', stage: 'decoration', defaults: {color: '#fff', width: 3},
+      decorate: c => c.geometry({...c.scene.regions[c.effect.region], fill: 'none', stroke: c.effect.color || '#fff', strokeWidth: c.effect.width || 3}),
+    },
+  };
+
+  /* ======================================================================
+   * 4. CORE — framework internals. Normally nothing below needs to change
+   * when adding shapes, patterns or effects.
+   * ==================================================================== */
+
+  const uid = () => 'pm' + Math.random().toString(36).slice(2, 10);
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  const num = (v, fallback = 0) => Number.isFinite(Number(v)) ? Number(v) : fallback;
+  const attr = (k, v) => v == null ? '' : ` ${k}="${esc(v)}"`;
+  const tag = (name, attrs = {}, inner = null) => '<' + name + Object.entries(attrs).map(([k, v]) => attr(k, v)).join('') + (inner === null ? '/>' : '>' + inner + '</' + name + '>');
 
   function geometry(item, overrideFill) {
-    const common = { fill:overrideFill == null ? (item.fill || 'none') : overrideFill };
-    if(item.opacity != null) common.opacity = item.opacity;
-    if(item.stroke != null) common.stroke = item.stroke;
-    if(item.strokeWidth != null) common['stroke-width'] = item.strokeWidth;
-    let out;
-    switch(item.type) {
-      case 'rect': out=tag('rect',{...common,x:num(item.x),y:num(item.y),width:num(item.width),height:num(item.height),rx:item.rx});break;
-      case 'circle':out=tag('circle',{...common,cx:num(item.cx),cy:num(item.cy),r:num(item.r)});break;
-      case 'ellipse':out=tag('ellipse',{...common,cx:num(item.cx),cy:num(item.cy),rx:num(item.rx),ry:num(item.ry)});break;
-      case 'polygon':out=tag('polygon',{...common,points:item.points});break;
-      case 'path':out=tag('path',{...common,d:item.d});break;
-      case 'text':out=tag('text',{...common,x:num(item.x),y:num(item.y),'font-size':item.fontSize||48,'font-family':item.fontFamily||'Arial, sans-serif','font-weight':item.fontWeight||800,'letter-spacing':item.letterSpacing,'text-anchor':item.anchor,transform:item.rotate?`rotate(${num(item.rotate)} ${num(item.x)} ${num(item.y)})`:null},esc(item.text||''));break;
-    }
-    return out;
+    const common = {fill: overrideFill == null ? (item.fill || 'none') : overrideFill};
+    if (item.opacity != null) common.opacity = item.opacity;
+    if (item.stroke != null) common.stroke = item.stroke;
+    if (item.strokeWidth != null) common['stroke-width'] = item.strokeWidth;
+    const shape = SHAPES[item.type];
+    return shape ? shape.render(item, common) : undefined;
   }
 
-  function patternSVG(id,p,color) {
-    const spacing=Math.max(3,num(p.spacing,18));
-    const stroke=num(p.strokeWidth,2);
-    const r=Math.max(.5,num(p.radius,spacing*.20));
-    const opts={id,patternUnits:'userSpaceOnUse',width:spacing,height:spacing};
-    let body='';
-    switch(p.type) {
-      case 'dots':body=tag('circle',{cx:spacing/2,cy:spacing/2,r,fill:color});break;
-      case 'grid':body=tag('path',{d:`M 0 0 H ${spacing} M 0 0 V ${spacing}`,stroke:color,'stroke-width':stroke,fill:'none'});break;
-      case 'stripes':body=tag('path',{d:`M ${-spacing} ${spacing} L ${spacing} ${-spacing} M 0 ${spacing*2} L ${spacing*2} 0`,stroke:color,'stroke-width':stroke*1.7,fill:'none'});break;
-      case 'horizontal':body=tag('path',{d:`M 0 ${spacing/2} H ${spacing}`,stroke:color,'stroke-width':stroke,fill:'none'});break;
-      case 'checker':body=tag('path',{d:`M 0 0 h ${spacing/2} v ${spacing/2} h ${spacing/2} v ${spacing/2} h ${-spacing/2} v ${-spacing/2} h ${-spacing/2} Z`,fill:color});break;
-      case 'rings':body=tag('circle',{cx:spacing/2,cy:spacing/2,r:Math.max(1,spacing*.35),fill:'none',stroke:color,'stroke-width':stroke});break;
-      default:throw new Error('Unknown pattern type: '+p.type);
-    }
-    return tag('pattern',opts,body);
+  function patternSVG(id, p, color) {
+    const def = PATTERNS[p.type];
+    if (!def) throw new Error('Unknown pattern type: ' + p.type);
+    const spacing = Math.max(3, num(p.spacing, 18));
+    const stroke = num(p.strokeWidth, 2);
+    const r = Math.max(.5, num(p.radius, spacing * .20));
+    return tag('pattern', {id, patternUnits: 'userSpaceOnUse', width: spacing, height: spacing}, def.render({spacing, stroke, r, color, p}));
   }
 
   function normalize(scene) {
-    if(!scene || !Array.isArray(scene.objects)) throw new Error('scene.objects must be an array');
-    const regionMap=scene.regions||{};
-    const ids=new Set();
-    return scene.objects.map((o,i)=>{
-      if(!o.id || ids.has(o.id)) throw new Error('Object ids must be present and unique');
+    if (!scene || !Array.isArray(scene.objects)) throw new Error('scene.objects must be an array');
+    const regionMap = scene.regions || {};
+    const ids = new Set();
+    return scene.objects.map((o, i) => {
+      if (!o.id || ids.has(o.id)) throw new Error('Object ids must be present and unique');
       ids.add(o.id);
-      if(!SHAPES.has(o.type)) throw new Error('Unsupported shape type: '+o.type);
-      const effects=(o.effects||[]).filter(e=>e && e.mode!=='ignore').map(e=>{
-        if(!MODES.has(e.mode)) throw new Error(`Unsupported effect mode: ${e.mode}`);
-        if(!regionMap[e.region]) throw new Error(`Unknown region: ${e.region}`);
-        if(e.mode==='pattern' && !scene.patterns?.[e.pattern]) throw new Error(`Unknown pattern: ${e.pattern}`);
+      if (!SHAPES[o.type]) throw new Error('Unsupported shape type: ' + o.type);
+      const effects = (o.effects || []).filter(e => e && EFFECTS[e.mode]?.stage !== 'none').map(e => {
+        if (!EFFECTS[e.mode]) throw new Error(`Unsupported effect mode: ${e.mode}`);
+        if (!regionMap[e.region]) throw new Error(`Unknown region: ${e.region}`);
+        EFFECTS[e.mode].validate?.(e, scene);
         return {...e};
       });
-      return {...o, effects, index:i};
+      return {...o, effects, index: i};
     });
   }
 
-  /** Makes a clip of any region/shape, for use in masks and nested clips. */
   function compile(scene) {
-    const objects=normalize(scene);
-    const w=num(scene.width,360),h=num(scene.height,440);
-    const prefix=uid();
-    const regions=scene.regions||{};
-    const patterns=scene.patterns||{};
-    const defs=[];
-    const output=[];
-    const regId=n=>`${prefix}-region-${n}`;
-    const shapeId=o=>`${prefix}-shape-${o.id}`;
-    const visId=o=>`${prefix}-vis-${o.id}`;
-    const matId=o=>`${prefix}-mat-${o.id}`;
-    const passId=(o,i)=>`${prefix}-pass-${o.id}-${i}`;
-    const knockoutId=o=>`${prefix}-knock-${o.id}`;
-    const patId=(o,p)=>`${prefix}-pattern-${o.id}-${p}`;
-    const clip=(id,inner)=>tag('g',{'clip-path':`url(#${id})`},inner);
-    const mask=(id,inner)=>tag('g',{mask:`url(#${id})`},inner);
-    const rect=(fill)=>tag('rect',{x:0,y:0,width:w,height:h,fill});
+    const objects = normalize(scene);
+    const w = num(scene.width, 360), h = num(scene.height, 440);
+    const prefix = uid();
+    const regions = scene.regions || {};
+    const defs = [];
+    const output = [];
+    const regId = n => `${prefix}-region-${n}`;
+    const shapeId = o => `${prefix}-shape-${o.id}`;
+    const visId = o => `${prefix}-vis-${o.id}`;
+    const matId = o => `${prefix}-mat-${o.id}`;
+    const passId = (o, i) => `${prefix}-pass-${o.id}-${i}`;
+    const knockoutId = o => `${prefix}-knock-${o.id}`;
+    const clip = (id, inner) => tag('g', {'clip-path': `url(#${id})`}, inner);
+    const mask = (id, inner) => tag('g', {mask: `url(#${id})`}, inner);
+    const rect = fill => tag('rect', {x: 0, y: 0, width: w, height: h, fill});
+    const maskDef = (id, body) => tag('mask', {id, maskUnits: 'userSpaceOnUse', maskContentUnits: 'userSpaceOnUse', x: 0, y: 0, width: w, height: h}, body);
+    const stage = s => o => o.effects.filter(e => EFFECTS[e.mode].stage === s);
+    const ctx = (o, e) => ({
+      object: o, effect: e, region: regId(e.region), scene, clip, rect, geometry,
+      defId: (kind, key) => `${prefix}-${kind}-${o.id}-${key}-${e.index}`,
+    });
 
-    Object.entries(regions).forEach(([k,r])=>{
-      if(!SHAPES.has(r.type)) throw new Error('Invalid region type: '+r.type);
-      defs.push(tag('clipPath',{id:regId(k),clipPathUnits:'userSpaceOnUse'},geometry(r,'white')));
+    Object.entries(regions).forEach(([k, r]) => {
+      if (!SHAPES[r.type]) throw new Error('Invalid region type: ' + r.type);
+      defs.push(tag('clipPath', {id: regId(k), clipPathUnits: 'userSpaceOnUse'}, geometry(r, 'white')));
     });
 
     // Original shapes exist as reusable clip paths. Every material pass is
     // clipped by the shape — a mask can never turn a circle into a rectangle.
-    objects.forEach(o=>defs.push(tag('clipPath',{id:shapeId(o),clipPathUnits:'userSpaceOnUse'},geometry(o,'white'))));
+    objects.forEach(o => defs.push(tag('clipPath', {id: shapeId(o), clipPathUnits: 'userSpaceOnUse'}, geometry(o, 'white'))));
 
-    objects.forEach(o=>{
-      const inside=o.effects.filter(e=>e.mode==='inside');
-      const cutouts=o.effects.filter(e=>e.mode==='cutout');
-      const materials=o.effects.map((e,i)=>({...e,index:i})).filter(e=>e.mode==='pattern'||e.mode==='fill');
+    objects.forEach(o => {
+      o.effects.forEach((e, i) => { e.index = i; });
+      const materials = stage('material')(o);
       // Visibility: intersection of all 'inside' regions, minus every cutout.
-      let permitted=rect('white');
-      if(inside.length) {
-        permitted=rect('white');
-        for(const e of inside) permitted=clip(regId(e.region),permitted);
-      }
-      const visibility=rect('black')+permitted+cutouts.map(e=>clip(regId(e.region),rect('black'))).join('');
-      defs.push(tag('mask',{id:visId(o),maskUnits:'userSpaceOnUse',maskContentUnits:'userSpaceOnUse',x:0,y:0,width:w,height:h},visibility));
+      const v = {permitted: rect('white'), removed: ''};
+      for (const e of stage('visibility')(o)) EFFECTS[e.mode].visibility(v, ctx(o, e));
+      defs.push(maskDef(visId(o), rect('black') + v.permitted + v.removed));
 
       // Remove ALL assigned material areas from base. The gaps in patterned
       // fills are thereby actually transparent rather than exposing base fill.
-      let baseMask=rect('white');
-      for(const e of materials) baseMask+=clip(regId(e.region),rect('black'));
-      defs.push(tag('mask',{id:matId(o),maskUnits:'userSpaceOnUse',maskContentUnits:'userSpaceOnUse',x:0,y:0,width:w,height:h},baseMask));
+      let baseMask = rect('white');
+      for (const e of materials) baseMask += clip(regId(e.region), rect('black'));
+      defs.push(maskDef(matId(o), baseMask));
 
       // Later replacement materials win in their region, including the empty
       // cells of a pattern (rather than revealing an earlier material).
-      for(const e of materials) {
-        let body=rect('white');
-        for(const later of materials.filter(m=>m.index>e.index)) body+=clip(regId(later.region),rect('black'));
-        defs.push(tag('mask',{id:passId(o,e.index),maskUnits:'userSpaceOnUse',maskContentUnits:'userSpaceOnUse',x:0,y:0,width:w,height:h},body));
+      for (const e of materials) {
+        let body = rect('white');
+        for (const later of materials.filter(m => m.index > e.index)) body += clip(regId(later.region), rect('black'));
+        defs.push(maskDef(passId(o, e.index), body));
       }
-      for(const e of materials.filter(e=>e.mode==='pattern')) {
-        const p=patterns[e.pattern];
-        const id=patId(o,e.pattern)+'-'+e.index;
-        defs.push(patternSVG(id,p,e.color||o.fill||'#111'));
+      for (const e of materials) {
+        const extra = EFFECTS[e.mode].defs?.(ctx(o, e));
+        if (extra) defs.push(extra);
       }
-      o._materials=materials;
+      o._materials = materials;
     });
 
-    // GLOBAL PASS: discover source pattern effects with knockout=below, then
+    // GLOBAL PASS: discover material effects with knockout=below, then
     // propagate their *actual affected areas* to all lower objects.
     // Each area includes source shape, source visibility and material priority.
-    objects.forEach((lower,lowerIndex)=>{
-      let cutouts='';
-      objects.slice(lowerIndex+1).forEach(upper=>{
-        upper._materials.forEach(e=>{
-          if(e.mode!=='pattern'||e.knockout!=='below') return;
-          const area=mask(visId(upper),mask(passId(upper,e.index),clip(shapeId(upper),clip(regId(e.region),rect('black')))));
-          cutouts+=area;
+    objects.forEach((lower, lowerIndex) => {
+      let cutouts = '';
+      objects.slice(lowerIndex + 1).forEach(upper => {
+        upper._materials.forEach(e => {
+          if (!EFFECTS[e.mode].knockout || e.knockout !== 'below') return;
+          cutouts += mask(visId(upper), mask(passId(upper, e.index), clip(shapeId(upper), clip(regId(e.region), rect('black')))));
         });
       });
-      if(cutouts) defs.push(tag('mask',{id:knockoutId(lower),maskUnits:'userSpaceOnUse',maskContentUnits:'userSpaceOnUse',x:0,y:0,width:w,height:h},rect('white')+cutouts));
-      lower._knocked=!!cutouts;
+      if (cutouts) defs.push(maskDef(knockoutId(lower), rect('white') + cutouts));
+      lower._knocked = !!cutouts;
     });
 
-    const background=Array.isArray(scene.background)?scene.background.map(b=>geometry(b)).join(''):rect(typeof scene.background==='string'?scene.background:'#f2e8cf');
+    const background = Array.isArray(scene.background) ? scene.background.map(b => geometry(b)).join('') : rect(typeof scene.background === 'string' ? scene.background : '#f2e8cf');
     output.push(background);
 
-    objects.forEach(o=>{
+    objects.forEach(o => {
       // Base and material passes are evaluated INSIDE ONE OBJECT group.
       // Normal painter's order applies ONLY between completed objects.
-      let contents=mask(matId(o),geometry(o));
-      for(const e of o._materials){
-        const color=e.mode==='fill'?(e.color||o.fill||'#000'):`url(#${patId(o,e.pattern)}-${e.index})`;
-        const material=clip(regId(e.region),rect(color));
-        contents+=mask(passId(o,e.index),material);
+      let contents = mask(matId(o), geometry(o));
+      for (const e of o._materials) {
+        const material = clip(regId(e.region), rect(EFFECTS[e.mode].paint(ctx(o, e))));
+        contents += mask(passId(o, e.index), material);
       }
-      contents=mask(visId(o),clip(shapeId(o),contents));
-      // Outlines are separate decorations, clipped to ORIGINAL source shape.
-      for(const e of o.effects.filter(e=>e.mode==='outline')) {
-        const region=regions[e.region];
-        contents+=clip(shapeId(o),geometry({...region,fill:'none',stroke:e.color||'#fff',strokeWidth:e.width||3}));
-      }
-      if(o._knocked) contents=mask(knockoutId(o),contents);
-      output.push(tag('g',{'data-object':o.id},contents));
+      contents = mask(visId(o), clip(shapeId(o), contents));
+      // Decorations are drawn on top, clipped to the ORIGINAL source shape.
+      for (const e of stage('decoration')(o)) contents += clip(shapeId(o), EFFECTS[e.mode].decorate(ctx(o, e)));
+      if (o._knocked) contents = mask(knockoutId(o), contents);
+      output.push(tag('g', {'data-object': o.id}, contents));
     });
 
     // The <defs> tag appears before scene artwork, and every ID is unique per
     // compiled instance so multiple interactive posters can share one document.
-    return tag('svg',{
-      xmlns:'http://www.w3.org/2000/svg',viewBox:`0 0 ${w} ${h}`,
-      width:w,height:h,role:'img','aria-label':scene.label||'Vector poster',
-      preserveAspectRatio:'xMidYMid meet'
-    },tag('defs',{},defs.join(''))+output.join(''));
+    return tag('svg', {
+      xmlns: 'http://www.w3.org/2000/svg', viewBox: `0 0 ${w} ${h}`,
+      width: w, height: h, role: 'img', 'aria-label': scene.label || 'Vector poster',
+      preserveAspectRatio: 'xMidYMid meet',
+    }, tag('defs', {}, defs.join('')) + output.join(''));
   }
 
   function render(scene, element) {
-    if(!element) throw new Error('render(scene, element): missing mount element');
-    const svg=compile(scene);
-    element.innerHTML=svg;
+    if (!element) throw new Error('render(scene, element): missing mount element');
+    element.innerHTML = compile(scene);
     return element.querySelector('svg');
   }
 
-  function download(scene, filename='poster.svg') {
-    const xml=compile(scene);
-    const blob=new Blob([xml],{type:'image/svg+xml;charset=utf-8'});
-    const url=URL.createObjectURL(blob);
-    const a=document.createElement('a');a.href=url;a.download=filename;
-    document.body.appendChild(a);a.click();a.remove();
-    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  function download(scene, filename = 'poster.svg') {
+    const blob = new Blob([compile(scene)], {type: 'image/svg+xml;charset=utf-8'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
-  root.PosterMask=Object.freeze({compile,render,download,validate:normalize,version:'1.0.0'});
+  // Builders: merge a registry entry's defaults under the caller's props.
+  const lookup = (table, kind, name) => {
+    if (!table[name]) throw new Error(`Unknown ${kind}: ${name}`);
+    return table[name];
+  };
+  const shape = (type, props = {}) => ({type, ...lookup(SHAPES, 'shape', type).defaults, ...props});
+  const pattern = (type, props = {}) => ({type, ...lookup(PATTERNS, 'pattern', type).defaults, ...props});
+  const effect = (mode, region, props = {}) => ({region, mode, ...lookup(EFFECTS, 'effect', mode).defaults, ...props});
+
+  const define = (table, kind, check) => (name, def) => {
+    if (!name || !def || typeof def[check] !== 'function') throw new Error(`define${kind}(name, def): def.${check} must be a function`);
+    table[name] = {label: name, defaults: {}, ...def};
+    return name;
+  };
+  const defineEffect = (name, def) => {
+    const hook = {visibility: 'visibility', material: 'paint', decoration: 'decorate'}[def?.stage];
+    if (!name || !hook || typeof def[hook] !== 'function') throw new Error(`defineEffect(name, def): needs stage + matching hook`);
+    EFFECTS[name] = {label: name, defaults: {}, ...def};
+    return name;
+  };
+
+  root.PosterMask = Object.freeze({
+    compile, render, download, validate: normalize, version: '1.1.0',
+    shape, pattern, effect,
+    shapes: SHAPES, patterns: PATTERNS, effects: EFFECTS,
+    list: () => ({shapes: Object.keys(SHAPES), patterns: Object.keys(PATTERNS), effects: Object.keys(EFFECTS)}),
+    defineShape: define(SHAPES, 'Shape', 'render'),
+    definePattern: define(PATTERNS, 'Pattern', 'render'),
+    defineEffect,
+    svg: Object.freeze({tag, num, esc}),
+  });
 })(window);

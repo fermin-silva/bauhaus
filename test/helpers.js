@@ -12,13 +12,13 @@ function loadPosterMask() {
   return ctx.window.PosterMask;
 }
 
-// Evaluates the demo data portion of index.html (everything before the DOM/UI code)
+// Evaluates the demo data portion of index.html (everything before the UI banner)
 // so snapshots track the real six scenes instead of a copy.
 function loadDemo() {
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   const script = html.split('<script>')[1].split('</script>')[0];
-  const dataOnly = script.split('function selectOptions')[0];
-  const ctx = {structuredClone, document: null};
+  const dataOnly = script.split(/\/\* =+\n \* UI —/)[0];
+  const ctx = {structuredClone, document: null, PosterMask: loadPosterMask()};
   vm.runInNewContext(dataOnly + ';this.presets=presets;this.state=state;this.buildScene=buildScene;', ctx);
   return ctx;
 }

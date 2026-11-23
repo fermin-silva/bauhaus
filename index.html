@@ -20,58 +20,191 @@
 <footer>Ignore means unchanged geometry. Pattern cells are transparent. “Knock out below” clears earlier objects, not the base paper. In overlapping masks, the later pattern assignment wins; visibility restrictions intersect.</footer>
 <script src="poster-framework.js"></script>
 <script>
-/*
- * DEMO ONLY: all poster definitions, presets and interactivity live here.
- * This data does not exist in poster-framework.js.
- */
-const G=(type,props)=>({type,...props});
-const R=(x,y,width,height)=>G('rect',{x,y,width,height});
-const C=(cx,cy,r)=>G('circle',{cx,cy,r});
-const E=(cx,cy,rx,ry)=>G('ellipse',{cx,cy,rx,ry});
-const P=(d)=>G('path',{d});
-const presets=[
-  {name:'Primary Collision',note:'Interlocking primitives',background:[{...R(0,0,360,230),fill:'#f0e5ca'},{...R(0,230,360,210),fill:'#dab984'}],
-   objects:[{id:'circle',name:'Red circle',...C(132,207,123),fill:'#c84638'},{id:'block',name:'Blue block',...R(130,66,171,290),fill:'#275a85'},{id:'diagonal',name:'Black bar',...P('M -30 325 L 315 20 L 366 80 L 26 388 Z'),fill:'#222c29'}],
-   regions:{A:R(43,115,170,185),B:R(112,64,165,249),C:R(195,157,145,177)},
-   rules:{circle:{A:'dots',B:'ignore',C:'cutout'},block:{A:'ignore',B:'grid',C:'inside'},diagonal:{A:'cutout',B:'stripes',C:'ignore'}}},
-  {name:'Orbit & Echo',note:'Offset discs and rotations',background:'#ede0be',
-   objects:[{id:'sun',name:'Coral disc',...C(169,190,143),fill:'#d7533d'},{id:'orbit',name:'Navy orbit',...E(173,242,135,86),fill:'#245576'},{id:'stripe',name:'Yellow beam',...P('M 0 41 L 340 6 L 358 69 L 18 105 Z'),fill:'#d9a13c'}],
-   regions:{A:R(52,70,192,168),B:R(137,118,178,186),C:R(68,205,245,150)},
-   rules:{sun:{A:'rings',B:'cutout',C:'ignore'},orbit:{A:'inside',B:'dots',C:'ignore'},stripe:{A:'ignore',B:'stripes',C:'cutout'}}},
-  {name:'Type & Geometry',note:'Typographic masking',background:[{...R(0,0,360,220),fill:'#f3ebd7'},{...R(0,220,360,220),fill:'#aeb8a4'}],
-   objects:[{id:'word',name:'FORM text',...G('text',{x:18,y:240,text:'FORM',fontSize:110,fontWeight:900,letterSpacing:-8}),fill:'#1e3431'},{id:'red',name:'Red panel',...R(92,56,217,284),fill:'#c74c3e'},{id:'disk',name:'Ochre circle',...C(175,222,115),fill:'#d2a13e'}],
-   regions:{A:R(22,92,224,140),B:R(113,56,192,228),C:R(53,194,274,168)},
-   rules:{word:{A:'dots',B:'ignore',C:'grid'},red:{A:'cutout',B:'stripes',C:'ignore'},disk:{A:'ignore',B:'dots',C:'inside'}}},
-  {name:'Angular Rhythm',note:'Hard edges and negative space',background:'#eee2c8',
-   objects:[{id:'blue',name:'Blue triangle',...G('polygon',{points:'27,348 196,35 351,349'}),fill:'#245985'},{id:'black',name:'Black square',...R(98,91,185,202),fill:'#252c29'},{id:'red',name:'Red wedge',...P('M 0 90 L 330 31 L 351 98 L 18 158 Z'),fill:'#cb4c3c'}],
-   regions:{A:R(67,53,177,215),B:R(131,106,177,198),C:R(44,209,257,129)},
-   rules:{blue:{A:'grid',B:'cutout',C:'ignore'},black:{A:'ignore',B:'dots',C:'stripes'},red:{A:'cutout',B:'ignore',C:'inside'}}},
-  {name:'Modular Repetition',note:'Grids of repeating bars',background:[{...R(0,0,360,440),fill:'#e8d9bd'},{...R(0,327,360,113),fill:'#d3b789'}],
-   objects:[{id:'bars',name:'Blue columns',...P('M 43 33 H 88 V 383 H 43 Z M 123 33 H 168 V 383 H 123 Z M 203 33 H 248 V 383 H 203 Z M 283 33 H 328 V 383 H 283 Z'),fill:'#285c83'},{id:'circle',name:'Red circle',...C(177,212,130),fill:'#cb4b3d'},{id:'stripe',name:'Ink band',...R(32,173,295,87),fill:'#242b29'}],
-   regions:{A:R(51,64,189,162),B:R(103,143,214,162),C:R(56,215,249,153)},
-   rules:{bars:{A:'dots',B:'ignore',C:'grid'},circle:{A:'ignore',B:'cutout',C:'rings'},stripe:{A:'inside',B:'stripes',C:'ignore'}}},
-  {name:'Chromatic Balance',note:'Discs, bands, clean divisions',background:[{...R(0,0,360,200),fill:'#f4e8ce'},{...R(0,200,360,240),fill:'#e3bd83'}],
-   objects:[{id:'square',name:'Blue rectangle',...R(37,63,285,292),fill:'#245679'},{id:'disc',name:'Yellow disc',...C(183,207,130),fill:'#dfad42'},{id:'red',name:'Red diagonal',...P('M -30 295 L 303 11 L 355 76 L 22 358 Z'),fill:'#c94739'}],
-   regions:{A:R(34,117,178,184),B:R(123,67,177,222),C:R(180,190,162,155)},
-   rules:{square:{A:'grid',B:'ignore',C:'cutout'},disc:{A:'stripes',B:'dots',C:'ignore'},red:{A:'cutout',B:'ignore',C:'rings'}}}
+/* ==========================================================================
+ * EXAMPLES — edit freely. Everything you'd tweak by hand lives in this block.
+ *
+ * Each poster has:
+ *   background  a color, or a list of shapes painted first
+ *   objects     shapes in stack order (first = back, last = front)
+ *   regions     the three masks A, B, C
+ *   rules       per object, what each mask does to it:
+ *               'ignore' | 'cutout' | 'inside' | 'fill' | 'outline'
+ *               or a pattern name: 'dots' | 'grid' | 'stripes' | 'rings' | 'horizontal' | 'checker'
+ * ======================================================================== */
+const rect    = (x, y, width, height, fill) => ({type: 'rect', x, y, width, height, fill});
+const circle  = (cx, cy, r, fill)           => ({type: 'circle', cx, cy, r, fill});
+const ellipse = (cx, cy, rx, ry, fill)      => ({type: 'ellipse', cx, cy, rx, ry, fill});
+const polygon = (points, fill)              => ({type: 'polygon', points, fill});
+const path    = (d, fill)                   => ({type: 'path', d, fill});
+const text    = (x, y, text, props, fill)   => ({type: 'text', x, y, text, ...props, fill});
+
+const presets = [
+  {
+    name: 'Primary Collision',
+    note: 'Interlocking primitives',
+    background: [rect(0, 0, 360, 230, '#f0e5ca'), rect(0, 230, 360, 210, '#dab984')],
+    objects: [
+      {id: 'circle',   name: 'Red circle', ...circle(132, 207, 123, '#c84638')},
+      {id: 'block',    name: 'Blue block', ...rect(130, 66, 171, 290, '#275a85')},
+      {id: 'diagonal', name: 'Black bar',  ...path('M -30 325 L 315 20 L 366 80 L 26 388 Z', '#222c29')},
+    ],
+    regions: {
+      A: rect(43, 115, 170, 185),
+      B: rect(112, 64, 165, 249),
+      C: rect(195, 157, 145, 177),
+    },
+    rules: {
+      circle:   {A: 'dots',   B: 'ignore',  C: 'cutout'},
+      block:    {A: 'ignore', B: 'grid',    C: 'inside'},
+      diagonal: {A: 'cutout', B: 'stripes', C: 'ignore'},
+    },
+  },
+  {
+    name: 'Orbit & Echo',
+    note: 'Offset discs and rotations',
+    background: '#ede0be',
+    objects: [
+      {id: 'sun',    name: 'Coral disc',  ...circle(169, 190, 143, '#d7533d')},
+      {id: 'orbit',  name: 'Navy orbit',  ...ellipse(173, 242, 135, 86, '#245576')},
+      {id: 'stripe', name: 'Yellow beam', ...path('M 0 41 L 340 6 L 358 69 L 18 105 Z', '#d9a13c')},
+    ],
+    regions: {
+      A: rect(52, 70, 192, 168),
+      B: rect(137, 118, 178, 186),
+      C: rect(68, 205, 245, 150),
+    },
+    rules: {
+      sun:    {A: 'rings',  B: 'cutout',  C: 'ignore'},
+      orbit:  {A: 'inside', B: 'dots',    C: 'ignore'},
+      stripe: {A: 'ignore', B: 'stripes', C: 'cutout'},
+    },
+  },
+  {
+    name: 'Type & Geometry',
+    note: 'Typographic masking',
+    background: [rect(0, 0, 360, 220, '#f3ebd7'), rect(0, 220, 360, 220, '#aeb8a4')],
+    objects: [
+      {id: 'word', name: 'FORM text',    ...text(18, 240, 'FORM', {fontSize: 110, fontWeight: 900, letterSpacing: -8}, '#1e3431')},
+      {id: 'red',  name: 'Red panel',    ...rect(92, 56, 217, 284, '#c74c3e')},
+      {id: 'disk', name: 'Ochre circle', ...circle(175, 222, 115, '#d2a13e')},
+    ],
+    regions: {
+      A: rect(22, 92, 224, 140),
+      B: rect(113, 56, 192, 228),
+      C: rect(53, 194, 274, 168),
+    },
+    rules: {
+      word: {A: 'dots',   B: 'ignore',  C: 'grid'},
+      red:  {A: 'cutout', B: 'stripes', C: 'ignore'},
+      disk: {A: 'ignore', B: 'dots',    C: 'inside'},
+    },
+  },
+  {
+    name: 'Angular Rhythm',
+    note: 'Hard edges and negative space',
+    background: '#eee2c8',
+    objects: [
+      {id: 'blue',  name: 'Blue triangle', ...polygon('27,348 196,35 351,349', '#245985')},
+      {id: 'black', name: 'Black square',  ...rect(98, 91, 185, 202, '#252c29')},
+      {id: 'red',   name: 'Red wedge',     ...path('M 0 90 L 330 31 L 351 98 L 18 158 Z', '#cb4c3c')},
+    ],
+    regions: {
+      A: rect(67, 53, 177, 215),
+      B: rect(131, 106, 177, 198),
+      C: rect(44, 209, 257, 129),
+    },
+    rules: {
+      blue:  {A: 'grid',   B: 'cutout', C: 'ignore'},
+      black: {A: 'ignore', B: 'dots',   C: 'stripes'},
+      red:   {A: 'cutout', B: 'ignore', C: 'inside'},
+    },
+  },
+  {
+    name: 'Modular Repetition',
+    note: 'Grids of repeating bars',
+    background: [rect(0, 0, 360, 440, '#e8d9bd'), rect(0, 327, 360, 113, '#d3b789')],
+    objects: [
+      {id: 'bars',   name: 'Blue columns', ...path('M 43 33 H 88 V 383 H 43 Z M 123 33 H 168 V 383 H 123 Z M 203 33 H 248 V 383 H 203 Z M 283 33 H 328 V 383 H 283 Z', '#285c83')},
+      {id: 'circle', name: 'Red circle',   ...circle(177, 212, 130, '#cb4b3d')},
+      {id: 'stripe', name: 'Ink band',     ...rect(32, 173, 295, 87, '#242b29')},
+    ],
+    regions: {
+      A: rect(51, 64, 189, 162),
+      B: rect(103, 143, 214, 162),
+      C: rect(56, 215, 249, 153),
+    },
+    rules: {
+      bars:   {A: 'dots',   B: 'ignore',  C: 'grid'},
+      circle: {A: 'ignore', B: 'cutout',  C: 'rings'},
+      stripe: {A: 'inside', B: 'stripes', C: 'ignore'},
+    },
+  },
+  {
+    name: 'Chromatic Balance',
+    note: 'Discs, bands, clean divisions',
+    background: [rect(0, 0, 360, 200, '#f4e8ce'), rect(0, 200, 360, 240, '#e3bd83')],
+    objects: [
+      {id: 'square', name: 'Blue rectangle', ...rect(37, 63, 285, 292, '#245679')},
+      {id: 'disc',   name: 'Yellow disc',    ...circle(183, 207, 130, '#dfad42')},
+      {id: 'red',    name: 'Red diagonal',   ...path('M -30 295 L 303 11 L 355 76 L 22 358 Z', '#c94739')},
+    ],
+    regions: {
+      A: rect(34, 117, 178, 184),
+      B: rect(123, 67, 177, 222),
+      C: rect(180, 190, 162, 155),
+    },
+    rules: {
+      square: {A: 'grid',    B: 'ignore', C: 'cutout'},
+      disc:   {A: 'stripes', B: 'dots',   C: 'ignore'},
+      red:    {A: 'cutout',  B: 'ignore', C: 'rings'},
+    },
+  },
 ];
-const modes=[['ignore','Ignore'],['cutout','Cutout'],['inside','Inside'],['dots','Dots'],['grid','Grid'],['stripes','Stripes'],['rings','Rings'],['horizontal','Lines'],['checker','Checker'],['fill','Recolor'],['outline','Outline']];
-const state=presets.map(p=>({rules:structuredClone(p.rules),knockout:false,guides:true,spacing:18,order:p.objects.map(o=>o.id)}));
-const $=(sel,el=document)=>el.querySelector(sel);
-function buildScene(i) {
-  const p=presets[i],s=state[i];
-  const allPatterns=Object.fromEntries(['dots','grid','stripes','rings','horizontal','checker'].map(x=>[x,{type:x,spacing:s.spacing,radius:s.spacing*.22,strokeWidth:2.5}]));
-  return {width:360,height:440,label:p.name,background:p.background,regions:p.regions,patterns:allPatterns,
-    objects:s.order.map(id=>{
-      const o=p.objects.find(o=>o.id===id);
-      return {...o,effects:Object.entries(s.rules[id]).map(([region,choice])=>{
-        if(choice==='ignore'||choice==='cutout'||choice==='inside')return {region,mode:choice};
-        if(choice==='outline')return {region,mode:'outline',color:'#fff7e1',width:5};
-        if(choice==='fill')return {region,mode:'fill',color:'#f4db83'};
-        return {region,mode:'pattern',pattern:choice,knockout:s.knockout?'below':'none'};
-      })};
-    })};
+
+// Look of the effects shared by every poster.
+const style = {
+  spacing: 18,               // starting value of the Spacing slider
+  patternRadius: 0.22,       // dot radius, as a fraction of spacing
+  patternStroke: 2.5,
+  outline: {color: '#fff7e1', width: 5},
+  recolor: {color: '#f4db83'},
+};
+
+/* ==========================================================================
+ * SCENE BUILDER — turns a preset + its current UI state into a PosterMask scene.
+ * ======================================================================== */
+const PM = PosterMask;
+const freshState = p => ({rules: structuredClone(p.rules), knockout: false, guides: true, spacing: style.spacing, order: p.objects.map(o => o.id)});
+const state = presets.map(freshState);
+
+function ruleToEffect(region, choice, knockout) {
+  if (choice === 'outline') return PM.effect('outline', region, style.outline);
+  if (choice === 'fill') return PM.effect('fill', region, style.recolor);
+  if (PM.patterns[choice]) return PM.effect('pattern', region, {pattern: choice, knockout: knockout ? 'below' : 'none'});
+  return PM.effect(choice, region);
 }
+
+function buildScene(i) {
+  const p = presets[i], s = state[i];
+  const patterns = Object.fromEntries(PM.list().patterns.map(x =>
+    [x, PM.pattern(x, {spacing: s.spacing, radius: s.spacing * style.patternRadius, strokeWidth: style.patternStroke})]));
+  return {
+    width: 360, height: 440, label: p.name, background: p.background, regions: p.regions, patterns,
+    objects: s.order.map(id => ({
+      ...p.objects.find(o => o.id === id),
+      effects: Object.entries(s.rules[id]).map(([region, choice]) => ruleToEffect(region, choice, s.knockout)),
+    })),
+  };
+}
+
+/* ==========================================================================
+ * UI — card rendering and controls. No need to edit to play with posters.
+ * ======================================================================== */
+// Dropdown choices come straight from the framework registries.
+const modes=[...['ignore','cutout','inside'].map(m=>[m,PM.effects[m].label]),
+  ...Object.entries(PM.patterns).map(([k,p])=>[k,p.label]),
+  ['fill',PM.effects.fill.label],['outline',PM.effects.outline.label]];
+const $=(sel,el=document)=>el.querySelector(sel);
 function selectOptions(value){return modes.map(([v,name])=>`<option value="${v}" ${value===v?'selected':''}>${name}</option>`).join('')}
 function setup(i){
   const p=presets[i],s=state[i],card=document.createElement('section');card.className='card';card.innerHTML=`
@@ -81,7 +214,7 @@ function setup(i){
     <div class="controls">
       <div class="row"><label class="check"><input type="checkbox" data-toggle="knockout"> Knock out objects below</label>
       <label class="check"><input type="checkbox" data-toggle="guides" checked> Show mask boundaries</label>
-      <label class="spacing">Spacing <input type="range" data-spacing min="9" max="34" value="18"> <output data-readout>18</output></label></div>
+      <label class="spacing">Spacing <input type="range" data-spacing min="9" max="34" value="${s.spacing}"> <output data-readout>${s.spacing}</output></label></div>
       <div class="matrix"><div class="colhead">Object</div><div class="colhead">Mask A</div><div class="colhead">Mask B</div><div class="colhead">Mask C</div>
       ${p.objects.map(o=>`<div class="objectname" title="${o.name}"><span class="dot" style="background:${o.fill}"></span>${o.name}</div>`+['A','B','C'].map(r=>`<select aria-label="${o.name} mask ${r}" data-object="${o.id}" data-region="${r}">${selectOptions(s.rules[o.id][r])}</select>`).join('')).join('')}</div>
       <div class="order"><label>Stack order (back → front):</label><span data-order></span></div>
@@ -117,10 +250,10 @@ function setup(i){
     const btn=ev.target.closest('button');if(!btn)return;
     if(btn.dataset.action==='export')PosterMask.download(buildScene(i),'poster-'+(i+1)+'-'+p.name.toLowerCase().replaceAll(' ','-')+'.svg');
     if(btn.dataset.action==='reset'){
-      state[i]=Object.assign(s,{rules:structuredClone(p.rules),knockout:false,guides:true,spacing:18,order:p.objects.map(o=>o.id)});
+      state[i]=Object.assign(s,freshState(p));
       card.querySelectorAll('[data-object]').forEach(el=>el.value=s.rules[el.dataset.object][el.dataset.region]);
       card.querySelectorAll('[data-toggle]').forEach(el=>el.checked=s[el.dataset.toggle]);
-      $('[data-spacing]',card).value=18;$('[data-readout]',card).textContent=18;update();
+      $('[data-spacing]',card).value=s.spacing;$('[data-readout]',card).textContent=s.spacing;update();
     }
     if(btn.dataset.move){
       const j=s.order.indexOf(btn.dataset.move);

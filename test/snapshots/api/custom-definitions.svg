@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220" width="220" height="220" role="img" aria-label="Vector poster" preserveAspectRatio="xMidYMid meet">
+<defs>
+<clipPath id="ID0-region-A" clipPathUnits="userSpaceOnUse">
+<rect fill="white" x="20" y="20" width="120" height="120"/>
+</clipPath>
+<clipPath id="ID0-region-S" clipPathUnits="userSpaceOnUse">
+<polygon fill="white" points="150.0,90.0 167.6,125.7 207.1,131.5 178.5,159.3 185.3,198.5 150.0,180.0 114.7,198.5 121.5,159.3 92.9,131.5 132.4,125.7"/>
+</clipPath>
+<clipPath id="ID0-shape-disc" clipPathUnits="userSpaceOnUse">
+<circle fill="white" cx="110" cy="110" r="85"/>
+</clipPath>
+<clipPath id="ID0-shape-star" clipPathUnits="userSpaceOnUse">
+<polygon fill="white" points="70.0,110.0 84.7,139.8 117.6,144.5 93.8,167.7 99.4,200.5 70.0,185.0 40.6,200.5 46.2,167.7 22.4,144.5 55.3,139.8"/>
+</clipPath>
+<mask id="ID0-vis-disc" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="220" height="220">
+<rect x="0" y="0" width="220" height="220" fill="black"/>
+<rect x="0" y="0" width="220" height="220" fill="white"/>
+<g clip-path="url(#ID0-region-S)">
+<rect x="0" y="0" width="220" height="220" fill="black"/>
+</g>
+</mask>
+<mask id="ID0-mat-disc" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="220" height="220">
+<rect x="0" y="0" width="220" height="220" fill="white"/>
+<g clip-path="url(#ID0-region-A)">
+<rect x="0" y="0" width="220" height="220" fill="black"/>
+</g>
+</mask>
+<mask id="ID0-pass-disc-0" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="220" height="220">
+<rect x="0" y="0" width="220" height="220" fill="white"/>
+</mask>
+<pattern id="ID0-pattern-disc-cross-0" patternUnits="userSpaceOnUse" width="14" height="14">
+<path d="M 7 0 V 14 M 0 7 H 14" stroke="#c84638" stroke-width="2" fill="none"/>
+</pattern>
+<mask id="ID0-vis-star" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="220" height="220">
+<rect x="0" y="0" width="220" height="220" fill="black"/>
+<rect x="0" y="0" width="220" height="220" fill="white"/>
+</mask>
+<mask id="ID0-mat-star" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="220" height="220">
+<rect x="0" y="0" width="220" height="220" fill="white"/>
+<g clip-path="url(#ID0-region-A)">
+<rect x="0" y="0" width="220" height="220" fill="black"/>
+</g>
+</mask>
+<mask id="ID0-pass-star-0" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="220" height="220">
+<rect x="0" y="0" width="220" height="220" fill="white"/>
+</mask>
+</defs>
+<rect x="0" y="0" width="220" height="220" fill="#f2e8cf"/>
+<g data-object="disc">
+<g mask="url(#ID0-vis-disc)">
+<g clip-path="url(#ID0-shape-disc)">
+<g mask="url(#ID0-mat-disc)">
+<circle fill="#c84638" cx="110" cy="110" r="85"/>
+</g>
+<g mask="url(#ID0-pass-disc-0)">
+<g clip-path="url(#ID0-region-A)">
+<rect x="0" y="0" width="220" height="220" fill="url(#ID0-pattern-disc-cross-0)"/>
+</g>
+</g>
+</g>
+</g>
+</g>
+<g data-object="star">
+<g mask="url(#ID0-vis-star)">
+<g clip-path="url(#ID0-shape-star)">
+<g mask="url(#ID0-mat-star)">
+<polygon fill="#245985" points="70.0,110.0 84.7,139.8 117.6,144.5 93.8,167.7 99.4,200.5 70.0,185.0 40.6,200.5 46.2,167.7 22.4,144.5 55.3,139.8"/>
+</g>
+<g mask="url(#ID0-pass-star-0)">
+<g clip-path="url(#ID0-region-A)">
+<rect x="0" y="0" width="220" height="220" fill="#245985"/>
+</g>
+</g>
+</g>
+</g>
+</g>
+</svg>

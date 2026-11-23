@@ -33,7 +33,7 @@ python3 -m http.server 8000
 # http://localhost:8000
 ```
 
-There is currently **no committed automated test suite**. The six interactive posters are demonstration fixtures, **not** proof of correctness. When changing render semantics, add browser-based tests (e.g. Playwright) or pixel/DOM assertions. Do not claim scenarios have been tested unless you actually ran them.
+Run `npm test` (Node `--test`, golden SVG snapshots in `test/snapshots/`; `npm run test:update` accepts intentional changes). Snapshots check markup, not pixels — verify visual changes in a browser too.
 
 ## Public API
 
@@ -44,8 +44,25 @@ PosterMask.compile(scene)                 // -> complete standalone SVG XML stri
 PosterMask.render(scene, mountElement)    // -> generated <svg> element; replaces mount.innerHTML
 PosterMask.download(scene, 'poster.svg')  // browser-side download
 PosterMask.validate(scene)                // -> normalized OBJECT ARRAY, not true/false
-PosterMask.version                        // '1.0.0'
+PosterMask.version                        // '1.1.0'
+
+// Builders: registry defaults merged under your props
+PosterMask.shape('circle', {cx: 100, cy: 100, r: 80, fill: '#c00'})
+PosterMask.pattern('dots', {spacing: 14})
+PosterMask.effect('pattern', 'A', {pattern: 'dots', knockout: 'below'})
+
+// Registries ({label, defaults, ...hooks} per name) and their names
+PosterMask.shapes / .patterns / .effects
+PosterMask.list()                         // -> {shapes:[...], patterns:[...], effects:[...]}
+
+// Extension
+PosterMask.defineShape('star', {defaults, render(item, common)})
+PosterMask.definePattern('cross', {defaults, render({spacing, stroke, r, color, p})})
+PosterMask.defineEffect('x', {stage: 'visibility'|'material'|'decoration', visibility|paint|decorate})
+PosterMask.svg.{tag, num, esc}            // markup helpers for custom definitions
 ```
+
+`poster-framework.js` is laid out top to bottom as **SHAPES → PATTERNS → EFFECTS (cutout algorithms) → CORE**. Add built-ins by adding an entry to the relevant table; the core below should rarely change. See the comment above each table for the hook contract.
 
 A `compile()` call generates unique definition IDs for that SVG instance. Do **not** compare SVG output byte-for-byte across independent compilations unless IDs are normalized.
 
