@@ -6,7 +6,7 @@
 <title>PosterMask — Interactive Bauhaus Experiments</title>
 <style>
 :root { color-scheme:dark; --ink:#e9ede6; --muted:#abb3aa; --line:#3b4440; --panel:#202724; --bg:#141a18; }
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}header{max-width:1360px;margin:auto;padding:42px 24px 27px}header .eyebrow{color:#b4caad;letter-spacing:.2em;font-size:11px;font-weight:800}h1{font-size:clamp(35px,5vw,62px);line-height:1.06;letter-spacing:-.055em;margin:10px 0 14px}header p{max-width:820px;font-size:16px;color:var(--muted);margin:0}.info{margin-top:15px;font-size:12px;color:#d1d8cb}.info code{color:#fff;background:#303b35;border-radius:4px;padding:2px 5px}.gallery{max-width:1360px;margin:auto;padding:8px 24px 60px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}.card{border:1px solid var(--line);border-radius:18px;background:var(--panel);overflow:hidden;min-width:0}.cardhead{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:18px 18px 15px}.tag{font-size:11px;color:#a5b3a8;letter-spacing:.12em;text-transform:uppercase}.card h2{font-size:23px;letter-spacing:-.025em;margin:2px 0 0}.buttons{display:flex;gap:7px;flex-wrap:wrap}button{color:#e6f0e8;background:#34433c;border:1px solid #4a5d50;border-radius:8px;padding:7px 10px;cursor:pointer;font:inherit;font-size:12px}button:hover{background:#45594c}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #b5d7ac;outline-offset:2px}.preview{margin:0 18px;background:#e9ddc1;border-radius:8px;overflow:hidden;display:flex;justify-content:center;align-items:center}.preview svg{width:100%;height:auto;display:block;max-height:480px}.controls{padding:16px 18px 20px}.row{display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:12px}.check{display:inline-flex;align-items:center;gap:7px;color:#d4ddd4;font-size:12px;cursor:pointer}.check input{accent-color:#afd7ad}.spacing{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px}input[type=range]{width:95px;accent-color:#afdaa7}.matrix{display:grid;grid-template-columns:minmax(96px,1.05fr) repeat(3,minmax(0,1fr));gap:7px;align-items:center}.colhead{font-size:10px;font-weight:800;color:#aeb9ae;letter-spacing:.08em;text-transform:uppercase}.objectname{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dot{display:inline-block;vertical-align:middle;width:9px;height:9px;border-radius:50%;margin-right:5px}.matrix select{width:100%;min-width:0;font:inherit;font-size:12px;color:#e6eee5;border:1px solid #526156;border-radius:7px;background:#29352e;padding:8px 3px}.legend{font-size:11px;color:#a9b5aa;margin-top:13px}.order{display:flex;gap:8px;align-items:center;margin-top:14px;flex-wrap:wrap}.order label{font-size:11px;color:#c1ccc1}.order button{padding:5px 9px}.small{font-size:11px;color:var(--muted)}footer{max-width:1360px;margin:0 auto;padding:0 24px 40px;color:var(--muted);font-size:12px}@media(max-width:900px){.gallery{grid-template-columns:1fr}.card{max-width:660px;margin:auto;width:100%}}@media(max-width:480px){header{padding:26px 14px}.gallery{padding:8px 10px 40px;gap:15px}.cardhead{padding:14px}.preview{margin:0 12px}.controls{padding:14px 12px}.matrix{grid-template-columns:minmax(77px,.8fr) repeat(3,minmax(0,1fr));gap:4px}.matrix select{font-size:11px;padding:7px 0}.objectname{font-size:11px}.card h2{font-size:19px}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}header{max-width:1360px;margin:auto;padding:42px 24px 27px}header .eyebrow{color:#b4caad;letter-spacing:.2em;font-size:11px;font-weight:800}h1{font-size:clamp(35px,5vw,62px);line-height:1.06;letter-spacing:-.055em;margin:10px 0 14px}header p{max-width:820px;font-size:16px;color:var(--muted);margin:0}.info{margin-top:15px;font-size:12px;color:#d1d8cb}.info code{color:#fff;background:#303b35;border-radius:4px;padding:2px 5px}.gallery{max-width:1360px;margin:auto;padding:8px 24px 60px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}.card{border:1px solid var(--line);border-radius:18px;background:var(--panel);overflow:hidden;min-width:0}.cardhead{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:18px 18px 15px}.tag{font-size:11px;color:#a5b3a8;letter-spacing:.12em;text-transform:uppercase}.card h2{font-size:23px;letter-spacing:-.025em;margin:2px 0 0}.buttons{display:flex;gap:7px;flex-wrap:wrap}button{color:#e6f0e8;background:#34433c;border:1px solid #4a5d50;border-radius:8px;padding:7px 10px;cursor:pointer;font:inherit;font-size:12px}button:hover{background:#45594c}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #b5d7ac;outline-offset:2px}.preview{margin:0 18px;display:flex;justify-content:center}.preview svg{display:block;width:100%;max-width:384px;height:auto;aspect-ratio:4/5;border-radius:4px;box-shadow:0 0 0 1px rgba(0,0,0,.35),0 12px 30px rgba(0,0,0,.35)}.controls{padding:16px 18px 20px}.row{display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:12px}.check{display:inline-flex;align-items:center;gap:7px;color:#d4ddd4;font-size:12px;cursor:pointer}.check input{accent-color:#afd7ad}.spacing{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px}input[type=range]{width:95px;accent-color:#afdaa7}.matrix{display:grid;grid-template-columns:minmax(96px,1.05fr) repeat(3,minmax(0,1fr));gap:7px;align-items:center}.colhead{font-size:10px;font-weight:800;color:#aeb9ae;letter-spacing:.08em;text-transform:uppercase}.objectname{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dot{display:inline-block;vertical-align:middle;width:9px;height:9px;border-radius:50%;margin-right:5px}.matrix select{width:100%;min-width:0;font:inherit;font-size:12px;color:#e6eee5;border:1px solid #526156;border-radius:7px;background:#29352e;padding:8px 3px}.legend{font-size:11px;color:#a9b5aa;margin-top:13px}.order{display:flex;gap:8px;align-items:center;margin-top:14px;flex-wrap:wrap}.order label{font-size:11px;color:#c1ccc1}.order button{padding:5px 9px}.small{font-size:11px;color:var(--muted)}footer{max-width:1360px;margin:0 auto;padding:0 24px 40px;color:var(--muted);font-size:12px}@media(max-width:900px){.gallery{grid-template-columns:1fr}.card{max-width:660px;margin:auto;width:100%}}@media(max-width:480px){header{padding:26px 14px}.gallery{padding:8px 10px 40px;gap:15px}.cardhead{padding:14px}.preview{margin:0 12px}.controls{padding:14px 12px}.matrix{grid-template-columns:minmax(77px,.8fr) repeat(3,minmax(0,1fr));gap:4px}.matrix select{font-size:11px;padding:7px 0}.objectname{font-size:11px}.card h2{font-size:19px}}
 </style>
 </head>
 <body>
@@ -42,7 +42,7 @@ const presets = [
   {
     name: 'Primary Collision',
     note: 'Interlocking primitives',
-    background: [rect(0, 0, 360, 230, '#f0e5ca'), rect(0, 230, 360, 210, '#dab984')],
+    background: [rect(0, 0, 360, 230, '#f0e5ca'), rect(0, 230, 360, 220, '#dab984')],
     objects: [
       {id: 'circle',   name: 'Red circle', ...circle(132, 207, 123, '#c84638')},
       {id: 'block',    name: 'Blue block', ...rect(130, 66, 171, 290, '#275a85')},
@@ -82,7 +82,7 @@ const presets = [
   {
     name: 'Type & Geometry',
     note: 'Typographic masking',
-    background: [rect(0, 0, 360, 220, '#f3ebd7'), rect(0, 220, 360, 220, '#aeb8a4')],
+    background: [rect(0, 0, 360, 220, '#f3ebd7'), rect(0, 220, 360, 230, '#aeb8a4')],
     objects: [
       {id: 'word', name: 'FORM text',    ...text(18, 240, 'FORM', {fontSize: 110, fontWeight: 900, letterSpacing: -8}, '#1e3431')},
       {id: 'red',  name: 'Red panel',    ...rect(92, 56, 217, 284, '#c74c3e')},
@@ -122,7 +122,7 @@ const presets = [
   {
     name: 'Modular Repetition',
     note: 'Grids of repeating bars',
-    background: [rect(0, 0, 360, 440, '#e8d9bd'), rect(0, 327, 360, 113, '#d3b789')],
+    background: [rect(0, 0, 360, 450, '#e8d9bd'), rect(0, 327, 360, 123, '#d3b789')],
     objects: [
       {id: 'bars',   name: 'Blue columns', ...path('M 43 33 H 88 V 383 H 43 Z M 123 33 H 168 V 383 H 123 Z M 203 33 H 248 V 383 H 203 Z M 283 33 H 328 V 383 H 283 Z', '#285c83')},
       {id: 'circle', name: 'Red circle',   ...circle(177, 212, 130, '#cb4b3d')},
@@ -142,7 +142,7 @@ const presets = [
   {
     name: 'Chromatic Balance',
     note: 'Discs, bands, clean divisions',
-    background: [rect(0, 0, 360, 200, '#f4e8ce'), rect(0, 200, 360, 240, '#e3bd83')],
+    background: [rect(0, 0, 360, 200, '#f4e8ce'), rect(0, 200, 360, 250, '#e3bd83')],
     objects: [
       {id: 'square', name: 'Blue rectangle', ...rect(37, 63, 285, 292, '#245679')},
       {id: 'disc',   name: 'Yellow disc',    ...circle(183, 207, 130, '#dfad42')},
@@ -189,7 +189,7 @@ function buildScene(i) {
   const patterns = Object.fromEntries(PM.list().patterns.map(x =>
     [x, PM.pattern(x, {spacing: s.spacing, radius: s.spacing * style.patternRadius, strokeWidth: style.patternStroke})]));
   return {
-    width: 360, height: 440, label: p.name, background: p.background, regions: p.regions, patterns,
+    width: 360, height: 450, label: p.name, background: p.background, regions: p.regions, patterns,
     objects: s.order.map(id => ({
       ...p.objects.find(o => o.id === id),
       effects: Object.entries(s.rules[id]).map(([region, choice]) => ruleToEffect(region, choice, s.knockout)),
