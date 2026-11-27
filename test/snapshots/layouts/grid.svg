@@ -1,0 +1,515 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000" role="img" aria-label="Poster" preserveAspectRatio="xMidYMid meet">
+<rect x="0" y="0" width="496" height="1000" fill="#f2e8cf"/>
+<rect x="496" y="0" width="304" height="1000" fill="#c84638"/>
+<svg x="80" y="80" width="640" height="840" overflow="hidden" data-frame="centered">
+<rect x="0" y="0" width="640" height="840" fill="#f4ead7"/>
+<svg x="0" y="0" width="320" height="420" viewBox="0 0 360 450" preserveAspectRatio="xMidYMid slice" overflow="hidden" data-slot="0">
+<defs>
+<clipPath id="ID0-region-A" clipPathUnits="userSpaceOnUse">
+<rect fill="white" x="43" y="115" width="170" height="185"/>
+</clipPath>
+<clipPath id="ID0-region-B" clipPathUnits="userSpaceOnUse">
+<rect fill="white" x="112" y="64" width="165" height="249"/>
+</clipPath>
+<clipPath id="ID0-region-C" clipPathUnits="userSpaceOnUse">
+<rect fill="white" x="195" y="157" width="145" height="177"/>
+</clipPath>
+<clipPath id="ID0-shape-circle" clipPathUnits="userSpaceOnUse">
+<circle fill="white" cx="132" cy="207" r="123"/>
+</clipPath>
+<clipPath id="ID0-shape-block" clipPathUnits="userSpaceOnUse">
+<rect fill="white" x="130" y="66" width="171" height="290"/>
+</clipPath>
+<clipPath id="ID0-shape-diagonal" clipPathUnits="userSpaceOnUse">
+<path fill="white" d="M -30 325 L 315 20 L 366 80 L 26 388 Z"/>
+</clipPath>
+<mask id="ID0-vis-circle" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="360" height="450">
+<rect x="0" y="0" width="360" height="450" fill="black"/>
+<rect x="0" y="0" width="360" height="450" fill="white"/>
+<g clip-path="url(#ID0-region-C)">
+<rect x="0" y="0" width="360" height="450" fill="black"/>
+</g>
+</mask>
+<mask id="ID0-mat-circle" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="360" height="450">
+<rect x="0" y="0" width="360" height="450" fill="white"/>
+<g clip-path="url(#ID0-region-A)">
+<rect x="0" y="0" width="360" height="450" fill="black"/>
+</g>
+</mask>
+<mask id="ID0-pass-circle-0" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="360" height="450">
+<rect x="0" y="0" width="360" height="450" fill="white"/>
+</mask>
+<pattern id="ID0-pattern-circle-dots-0" patternUnits="userSpaceOnUse" width="18" height="18">
+<circle cx="9" cy="9" r="3.96" fill="#c84638"/>
+</pattern>
+<mask id="ID0-vis-block" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="360" height="450">
+<rect x="0" y="0" width="360" height="450" fill="black"/>
+<g clip-path="url(#ID0-region-C)">
+<rect x="0" y="0" width="360" height="450" fill="white"/>
+</g>
+</mask>
+<mask id="ID0-mat-block" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="360" height="450">
+<rect x="0" y="0" width="360" height="450" fill="white"/>
+<g clip-path="url(#ID0-region-B)">
+<rect x="0" y="0" width="360" height="450" fill="black"/>
+</g>
+</mask>
+<mask id="ID0-pass-block-0" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="360" height="450">
+<rect x="0" y="0" width="360" height="450" fill="white"/>
+</mask>
+<pattern id="ID0-pattern-block-grid-0" patternUnits="userSpaceOnUse" width="18" height="18">
+<path d="M 0 0 H 18 M 0 0 V 18" stroke="#275a85" stroke-width="2.5" fill="none"/>
+</pattern>
+<mask id="ID0-vis-diagonal" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="360" height="450">
+<rect x="0" y="0" width="360" height="450" fill="black"/>
+<rect x="0" y="0" width="360" height="450" fill="white"/>
+<g clip-path="url(#ID0-region-A)">
+<rect x="0" y="0" width="360" height="450" fill="black"/>
+</g>
+</mask>
+<mask id="ID0-mat-diagonal" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="360" height="450">
+<rect x="0" y="0" width="360" height="450" fill="white"/>
+<g clip-path="url(#ID0-region-B)">
+<rect x="0" y="0" width="360" height="450" fill="black"/>
+</g>
+</mask>
+<mask id="ID0-pass-diagonal-1" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="360" height="450">
+<rect x="0" y="0" width="360" height="450" fill="white"/>
+</mask>
+<pattern id="ID0-pattern-diagonal-stripes-1" patternUnits="userSpaceOnUse" width="18" height="18">
+<path d="M -18 18 L 18 -18 M 0 36 L 36 0" stroke="#222c29" stroke-width="4.25" fill="none"/>
+</pattern>
+</defs>
+<rect fill="#f0e5ca" x="0" y="0" width="360" height="230"/>
+<rect fill="#dab984" x="0" y="230" width="360" height="220"/>
+<g data-object="circle">
+<g mask="url(#ID0-vis-circle)">
+<g clip-path="url(#ID0-shape-circle)">
+<g mask="url(#ID0-mat-circle)">
+<circle fill="#c84638" cx="132" cy="207" r="123"/>
+</g>
+<g mask="url(#ID0-pass-circle-0)">
+<g clip-path="url(#ID0-region-A)">
+<rect x="0" y="0" width="360" height="450" fill="url(#ID0-pattern-circle-dots-0)"/>
+</g>
+</g>
+</g>
+</g>
+</g>
+<g data-object="block">
+<g mask="url(#ID0-vis-block)">
+<g clip-path="url(#ID0-shape-block)">
+<g mask="url(#ID0-mat-block)">
+<rect fill="#275a85" x="130" y="66" width="171" height="290"/>
+</g>
+<g mask="url(#ID0-pass-block-0)">
+<g clip-path="url(#ID0-region-B)">
+<rect x="0" y="0" width="360" height="450" fill="url(#ID0-pattern-block-grid-0)"/>
+</g>
+</g>
+</g>
+</g>
+</g>
+<g data-object="diagonal">
+<g mask="url(#ID0-vis-diagonal)">
+<g clip-path="url(#ID0-shape-diagonal)">
+<g mask="url(#ID0-mat-diagonal)">
+<path fill="#222c29" d="M -30 325 L 315 20 L 366 80 L 26 388 Z"/>
+</g>
+<g mask="url(#ID0-pass-diagonal-1)">
+<g clip-path="url(#ID0-region-B)">
+<rect x="0" y="0" width="360" height="450" fill="url(#ID0-pattern-diagonal-stripes-1)"/>
+</g>
+</g>
+</g>
+</g>
+</g>
+</svg>
+<svg x="320" y="0" width="320" height="420" viewBox="0 0 360 450" preserveAspectRatio="xMidYMid slice" overflow="hidden" data-slot="1">
+<defs>
+<clipPath id="ID1-region-A" clipPathUnits="userSpaceOnUse">
+<rect fill="white" x="52" y="70" width="192" height="168"/>
+</clipPath>
+<clipPath id="ID1-region-B" clipPathUnits="userSpaceOnUse">
+<rect fill="white" x="137" y="118" width="178" height="186"/>
+</clipPath>
+<clipPath id="ID1-region-C" clipPathUnits="userSpaceOnUse">
+<rect fill="white" x="68" y="205" width="245" height="150"/>
+</clipPath>
+<clipPath id="ID1-shape-sun" clipPathUnits="userSpaceOnUse">
+<circle fill="white" cx="169" cy="190" r="143"/>
+</clipPath>
+<clipPath id="ID1-shape-orbit" clipPathUnits="userSpaceOnUse">
+<ellipse fill="white" cx="173" cy="242" rx="135" ry="86"/>
+</clipPath>
+<clipPath id="ID1-shape-stripe" clipPathUnits="userSpaceOnUse">
+<path fill="white" d="M 0 41 L 340 6 L 358 69 L 18 105 Z"/>
+</clipPath>
+<mask id="ID1-vis-sun" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="360" height="450">
+<rect x="0" y="0" width="360" height="450" fill="black"/>
+<rect x="0" y="0" width="360" height="450" fill="white"/>
+<g clip-path="url(#ID1-region-B)">
+<rect x="0" y="0" width="360" height="450" fill="black"/>
+</g>
+</mask>
+<mask id="ID1-mat-sun" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="360" height="450">
+<rect x="0" y="0" width="360" height="450" fill="white"/>
+<g clip-path="url(#ID1-region-A)">
+<rect x="0" y="0" width="360" height="450" fill="black"/>
+</g>
+</mask>
+<mask id="ID1-pass-sun-0" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="360" height="450">
+<rect x="0" y="0" width="360" height="450" fill="white"/>
+</mask>
+<pattern id="ID1-pattern-sun-rings-0" patternUnits="userSpaceOnUse" width="18" height="18">
+<circle cx="9" cy="9" r="6.3" fill="none" stroke="#d7533d" stroke-width="2.5"/>
+</pattern>
+<mask id="ID1-vis-orbit" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="360" height="450">
+<rect x="0" y="0" width="360" height="450" fill="black"/>
+<g clip-path="url(#ID1-region-A)">
+<rect x="0" y="0" width="360" height="450" fill="white"/>
+</g>
+</mask>
+<mask id="ID1-mat-orbit" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="360" height="450">
+<rect x="0" y="0" width="360" height="450" fill="white"/>
+<g clip-path="url(#ID1-region-B)">
+<rect x="0" y="0" width="360" height="450" fill="black"/>
+</g>
+</mask>
+<mask id="ID1-pass-orbit-1" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="360" height="450">
+<rect x="0" y="0" width="360" height="450" fill="white"/>
+</mask>
+<pattern id="ID1-pattern-orbit-dots-1" patternUnits="userSpaceOnUse" width="18" height="18">
+<circle cx="9" cy="9" r="3.96" fill="#245576"/>
+</pattern>
+<mask id="ID1-vis-stripe" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="360" height="450">
+<rect x="0" y="0" width="360" height="450" fill="black"/>
+<rect x="0" y="0" width="360" height="450" fill="white"/>
+<g clip-path="url(#ID1-region-C)">
+<rect x="0" y="0" width="360" height="450" fill="black"/>
+</g>
+</mask>
+<mask id="ID1-mat-stripe" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="360" height="450">
+<rect x="0" y="0" width="360" height="450" fill="white"/>
+<g clip-path="url(#ID1-region-B)">
+<rect x="0" y="0" width="360" height="450" fill="black"/>
+</g>
+</mask>
+<mask id="ID1-pass-stripe-0" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="360" height="450">
+<rect x="0" y="0" width="360" height="450" fill="white"/>
+</mask>
+<pattern id="ID1-pattern-stripe-stripes-0" patternUnits="userSpaceOnUse" width="18" height="18">
+<path d="M -18 18 L 18 -18 M 0 36 L 36 0" stroke="#d9a13c" stroke-width="4.25" fill="none"/>
+</pattern>
+</defs>
+<rect x="0" y="0" width="360" height="450" fill="#ede0be"/>
+<g data-object="sun">
+<g mask="url(#ID1-vis-sun)">
+<g clip-path="url(#ID1-shape-sun)">
+<g mask="url(#ID1-mat-sun)">
+<circle fill="#d7533d" cx="169" cy="190" r="143"/>
+</g>
+<g mask="url(#ID1-pass-sun-0)">
+<g clip-path="url(#ID1-region-A)">
+<rect x="0" y="0" width="360" height="450" fill="url(#ID1-pattern-sun-rings-0)"/>
+</g>
+</g>
+</g>
+</g>
+</g>
+<g data-object="orbit">
+<g mask="url(#ID1-vis-orbit)">
+<g clip-path="url(#ID1-shape-orbit)">
+<g mask="url(#ID1-mat-orbit)">
+<ellipse fill="#245576" cx="173" cy="242" rx="135" ry="86"/>
+</g>
+<g mask="url(#ID1-pass-orbit-1)">
+<g clip-path="url(#ID1-region-B)">
+<rect x="0" y="0" width="360" height="450" fill="url(#ID1-pattern-orbit-dots-1)"/>
+</g>
+</g>
+</g>
+</g>
+</g>
+<g data-object="stripe">
+<g mask="url(#ID1-vis-stripe)">
+<g clip-path="url(#ID1-shape-stripe)">
+<g mask="url(#ID1-mat-stripe)">
+<path fill="#d9a13c" d="M 0 41 L 340 6 L 358 69 L 18 105 Z"/>
+</g>
+<g mask="url(#ID1-pass-stripe-0)">
+<g clip-path="url(#ID1-region-B)">
+<rect x="0" y="0" width="360" height="450" fill="url(#ID1-pattern-stripe-stripes-0)"/>
+</g>
+</g>
+</g>
+</g>
+</g>
+</svg>
+<svg x="0" y="420" width="320" height="420" viewBox="0 0 360 450" preserveAspectRatio="xMidYMid slice" overflow="hidden" data-slot="2">
+<defs>
+<clipPath id="ID2-region-A" clipPathUnits="userSpaceOnUse">
+<rect fill="white" x="22" y="92" width="224" height="140"/>
+</clipPath>
+<clipPath id="ID2-region-B" clipPathUnits="userSpaceOnUse">
+<rect fill="white" x="113" y="56" width="192" height="228"/>
+</clipPath>
+<clipPath id="ID2-region-C" clipPathUnits="userSpaceOnUse">
+<rect fill="white" x="53" y="194" width="274" height="168"/>
+</clipPath>
+<clipPath id="ID2-shape-word" clipPathUnits="userSpaceOnUse">
+<text fill="white" x="18" y="240" font-size="110" font-family="Arial, sans-serif" font-weight="900" letter-spacing="-8">FORM</text>
+</clipPath>
+<clipPath id="ID2-shape-red" clipPathUnits="userSpaceOnUse">
+<rect fill="white" x="92" y="56" width="217" height="284"/>
+</clipPath>
+<clipPath id="ID2-shape-disk" clipPathUnits="userSpaceOnUse">
+<circle fill="white" cx="175" cy="222" r="115"/>
+</clipPath>
+<mask id="ID2-vis-word" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="360" height="450">
+<rect x="0" y="0" width="360" height="450" fill="black"/>
+<rect x="0" y="0" width="360" height="450" fill="white"/>
+</mask>
+<mask id="ID2-mat-word" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="360" height="450">
+<rect x="0" y="0" width="360" height="450" fill="white"/>
+<g clip-path="url(#ID2-region-A)">
+<rect x="0" y="0" width="360" height="450" fill="black"/>
+</g>
+<g clip-path="url(#ID2-region-C)">
+<rect x="0" y="0" width="360" height="450" fill="black"/>
+</g>
+</mask>
+<mask id="ID2-pass-word-0" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="360" height="450">
+<rect x="0" y="0" width="360" height="450" fill="white"/>
+<g clip-path="url(#ID2-region-C)">
+<rect x="0" y="0" width="360" height="450" fill="black"/>
+</g>
+</mask>
+<mask id="ID2-pass-word-1" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="360" height="450">
+<rect x="0" y="0" width="360" height="450" fill="white"/>
+</mask>
+<pattern id="ID2-pattern-word-dots-0" patternUnits="userSpaceOnUse" width="18" height="18">
+<circle cx="9" cy="9" r="3.96" fill="#1e3431"/>
+</pattern>
+<pattern id="ID2-pattern-word-grid-1" patternUnits="userSpaceOnUse" width="18" height="18">
+<path d="M 0 0 H 18 M 0 0 V 18" stroke="#1e3431" stroke-width="2.5" fill="none"/>
+</pattern>
+<mask id="ID2-vis-red" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="360" height="450">
+<rect x="0" y="0" width="360" height="450" fill="black"/>
+<rect x="0" y="0" width="360" height="450" fill="white"/>
+<g clip-path="url(#ID2-region-A)">
+<rect x="0" y="0" width="360" height="450" fill="black"/>
+</g>
+</mask>
+<mask id="ID2-mat-red" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="360" height="450">
+<rect x="0" y="0" width="360" height="450" fill="white"/>
+<g clip-path="url(#ID2-region-B)">
+<rect x="0" y="0" width="360" height="450" fill="black"/>
+</g>
+</mask>
+<mask id="ID2-pass-red-1" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="360" height="450">
+<rect x="0" y="0" width="360" height="450" fill="white"/>
+</mask>
+<pattern id="ID2-pattern-red-stripes-1" patternUnits="userSpaceOnUse" width="18" height="18">
+<path d="M -18 18 L 18 -18 M 0 36 L 36 0" stroke="#c74c3e" stroke-width="4.25" fill="none"/>
+</pattern>
+<mask id="ID2-vis-disk" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="360" height="450">
+<rect x="0" y="0" width="360" height="450" fill="black"/>
+<g clip-path="url(#ID2-region-C)">
+<rect x="0" y="0" width="360" height="450" fill="white"/>
+</g>
+</mask>
+<mask id="ID2-mat-disk" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="360" height="450">
+<rect x="0" y="0" width="360" height="450" fill="white"/>
+<g clip-path="url(#ID2-region-B)">
+<rect x="0" y="0" width="360" height="450" fill="black"/>
+</g>
+</mask>
+<mask id="ID2-pass-disk-0" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="360" height="450">
+<rect x="0" y="0" width="360" height="450" fill="white"/>
+</mask>
+<pattern id="ID2-pattern-disk-dots-0" patternUnits="userSpaceOnUse" width="18" height="18">
+<circle cx="9" cy="9" r="3.96" fill="#d2a13e"/>
+</pattern>
+</defs>
+<rect fill="#f3ebd7" x="0" y="0" width="360" height="220"/>
+<rect fill="#aeb8a4" x="0" y="220" width="360" height="230"/>
+<g data-object="word">
+<g mask="url(#ID2-vis-word)">
+<g clip-path="url(#ID2-shape-word)">
+<g mask="url(#ID2-mat-word)">
+<text fill="#1e3431" x="18" y="240" font-size="110" font-family="Arial, sans-serif" font-weight="900" letter-spacing="-8">FORM</text>
+</g>
+<g mask="url(#ID2-pass-word-0)">
+<g clip-path="url(#ID2-region-A)">
+<rect x="0" y="0" width="360" height="450" fill="url(#ID2-pattern-word-dots-0)"/>
+</g>
+</g>
+<g mask="url(#ID2-pass-word-1)">
+<g clip-path="url(#ID2-region-C)">
+<rect x="0" y="0" width="360" height="450" fill="url(#ID2-pattern-word-grid-1)"/>
+</g>
+</g>
+</g>
+</g>
+</g>
+<g data-object="red">
+<g mask="url(#ID2-vis-red)">
+<g clip-path="url(#ID2-shape-red)">
+<g mask="url(#ID2-mat-red)">
+<rect fill="#c74c3e" x="92" y="56" width="217" height="284"/>
+</g>
+<g mask="url(#ID2-pass-red-1)">
+<g clip-path="url(#ID2-region-B)">
+<rect x="0" y="0" width="360" height="450" fill="url(#ID2-pattern-red-stripes-1)"/>
+</g>
+</g>
+</g>
+</g>
+</g>
+<g data-object="disk">
+<g mask="url(#ID2-vis-disk)">
+<g clip-path="url(#ID2-shape-disk)">
+<g mask="url(#ID2-mat-disk)">
+<circle fill="#d2a13e" cx="175" cy="222" r="115"/>
+</g>
+<g mask="url(#ID2-pass-disk-0)">
+<g clip-path="url(#ID2-region-B)">
+<rect x="0" y="0" width="360" height="450" fill="url(#ID2-pattern-disk-dots-0)"/>
+</g>
+</g>
+</g>
+</g>
+</g>
+</svg>
+<svg x="320" y="420" width="320" height="420" viewBox="0 0 360 450" preserveAspectRatio="xMidYMid slice" overflow="hidden" data-slot="3">
+<defs>
+<clipPath id="ID3-region-A" clipPathUnits="userSpaceOnUse">
+<rect fill="white" x="67" y="53" width="177" height="215"/>
+</clipPath>
+<clipPath id="ID3-region-B" clipPathUnits="userSpaceOnUse">
+<rect fill="white" x="131" y="106" width="177" height="198"/>
+</clipPath>
+<clipPath id="ID3-region-C" clipPathUnits="userSpaceOnUse">
+<rect fill="white" x="44" y="209" width="257" height="129"/>
+</clipPath>
+<clipPath id="ID3-shape-blue" clipPathUnits="userSpaceOnUse">
+<polygon fill="white" points="27,348 196,35 351,349"/>
+</clipPath>
+<clipPath id="ID3-shape-black" clipPathUnits="userSpaceOnUse">
+<rect fill="white" x="98" y="91" width="185" height="202"/>
+</clipPath>
+<clipPath id="ID3-shape-red" clipPathUnits="userSpaceOnUse">
+<path fill="white" d="M 0 90 L 330 31 L 351 98 L 18 158 Z"/>
+</clipPath>
+<mask id="ID3-vis-blue" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="360" height="450">
+<rect x="0" y="0" width="360" height="450" fill="black"/>
+<rect x="0" y="0" width="360" height="450" fill="white"/>
+<g clip-path="url(#ID3-region-B)">
+<rect x="0" y="0" width="360" height="450" fill="black"/>
+</g>
+</mask>
+<mask id="ID3-mat-blue" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="360" height="450">
+<rect x="0" y="0" width="360" height="450" fill="white"/>
+<g clip-path="url(#ID3-region-A)">
+<rect x="0" y="0" width="360" height="450" fill="black"/>
+</g>
+</mask>
+<mask id="ID3-pass-blue-0" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="360" height="450">
+<rect x="0" y="0" width="360" height="450" fill="white"/>
+</mask>
+<pattern id="ID3-pattern-blue-grid-0" patternUnits="userSpaceOnUse" width="18" height="18">
+<path d="M 0 0 H 18 M 0 0 V 18" stroke="#245985" stroke-width="2.5" fill="none"/>
+</pattern>
+<mask id="ID3-vis-black" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="360" height="450">
+<rect x="0" y="0" width="360" height="450" fill="black"/>
+<rect x="0" y="0" width="360" height="450" fill="white"/>
+</mask>
+<mask id="ID3-mat-black" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="360" height="450">
+<rect x="0" y="0" width="360" height="450" fill="white"/>
+<g clip-path="url(#ID3-region-B)">
+<rect x="0" y="0" width="360" height="450" fill="black"/>
+</g>
+<g clip-path="url(#ID3-region-C)">
+<rect x="0" y="0" width="360" height="450" fill="black"/>
+</g>
+</mask>
+<mask id="ID3-pass-black-0" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="360" height="450">
+<rect x="0" y="0" width="360" height="450" fill="white"/>
+<g clip-path="url(#ID3-region-C)">
+<rect x="0" y="0" width="360" height="450" fill="black"/>
+</g>
+</mask>
+<mask id="ID3-pass-black-1" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="360" height="450">
+<rect x="0" y="0" width="360" height="450" fill="white"/>
+</mask>
+<pattern id="ID3-pattern-black-dots-0" patternUnits="userSpaceOnUse" width="18" height="18">
+<circle cx="9" cy="9" r="3.96" fill="#252c29"/>
+</pattern>
+<pattern id="ID3-pattern-black-stripes-1" patternUnits="userSpaceOnUse" width="18" height="18">
+<path d="M -18 18 L 18 -18 M 0 36 L 36 0" stroke="#252c29" stroke-width="4.25" fill="none"/>
+</pattern>
+<mask id="ID3-vis-red" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="360" height="450">
+<rect x="0" y="0" width="360" height="450" fill="black"/>
+<g clip-path="url(#ID3-region-C)">
+<rect x="0" y="0" width="360" height="450" fill="white"/>
+</g>
+<g clip-path="url(#ID3-region-A)">
+<rect x="0" y="0" width="360" height="450" fill="black"/>
+</g>
+</mask>
+<mask id="ID3-mat-red" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="360" height="450">
+<rect x="0" y="0" width="360" height="450" fill="white"/>
+</mask>
+</defs>
+<rect x="0" y="0" width="360" height="450" fill="#eee2c8"/>
+<g data-object="blue">
+<g mask="url(#ID3-vis-blue)">
+<g clip-path="url(#ID3-shape-blue)">
+<g mask="url(#ID3-mat-blue)">
+<polygon fill="#245985" points="27,348 196,35 351,349"/>
+</g>
+<g mask="url(#ID3-pass-blue-0)">
+<g clip-path="url(#ID3-region-A)">
+<rect x="0" y="0" width="360" height="450" fill="url(#ID3-pattern-blue-grid-0)"/>
+</g>
+</g>
+</g>
+</g>
+</g>
+<g data-object="black">
+<g mask="url(#ID3-vis-black)">
+<g clip-path="url(#ID3-shape-black)">
+<g mask="url(#ID3-mat-black)">
+<rect fill="#252c29" x="98" y="91" width="185" height="202"/>
+</g>
+<g mask="url(#ID3-pass-black-0)">
+<g clip-path="url(#ID3-region-B)">
+<rect x="0" y="0" width="360" height="450" fill="url(#ID3-pattern-black-dots-0)"/>
+</g>
+</g>
+<g mask="url(#ID3-pass-black-1)">
+<g clip-path="url(#ID3-region-C)">
+<rect x="0" y="0" width="360" height="450" fill="url(#ID3-pattern-black-stripes-1)"/>
+</g>
+</g>
+</g>
+</g>
+</g>
+<g data-object="red">
+<g mask="url(#ID3-vis-red)">
+<g clip-path="url(#ID3-shape-red)">
+<g mask="url(#ID3-mat-red)">
+<path fill="#cb4c3c" d="M 0 90 L 330 31 L 351 98 L 18 158 Z"/>
+</g>
+</g>
+</g>
+</g>
+</svg>
+<rect x="1.5" y="1.5" width="317" height="417" fill="none" stroke="#1f2422" stroke-width="3"/>
+<rect x="321.5" y="1.5" width="317" height="417" fill="none" stroke="#1f2422" stroke-width="3"/>
+<rect x="1.5" y="421.5" width="317" height="417" fill="none" stroke="#1f2422" stroke-width="3"/>
+<rect x="321.5" y="421.5" width="317" height="417" fill="none" stroke="#1f2422" stroke-width="3"/>
+<rect x="2" y="2" width="636" height="836" fill="none" stroke="#1f2422" stroke-width="4"/>
+</svg>
+</svg>

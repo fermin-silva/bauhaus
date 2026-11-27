@@ -1,6 +1,8 @@
 # PosterMask — agent development guide
 
 > **Audience:** coding agents and maintainers extending or debugging the framework. This is a technical handoff, not a gallery walkthrough. Read this file and the header of `poster-framework.js` before modifying rendering behavior.
+>
+> **Every setting** (canvas, frame, placement, layout, text, scene, shapes, patterns, effects), with defaults and JSON samples, is listed in **[config.md](config.md)**.
 
 ## Mission and non-negotiable requirements
 
@@ -11,18 +13,18 @@ Build a small, dependency-free, declarative **SVG poster compositor** for geomet
 3. **Ordinary object overlap uses SVG painter's order.** First `objects[]` entry is back, last is front. Compile each object's internal passes as a unit, then draw the objects in that order.
 4. **Pattern gaps are genuinely transparent.** Do not silently insert an opaque cream/paper-color fill behind dots, grid lines, etc. A transparent pattern normally reveals lower objects.
 5. **Knockout is explicit.** `knockout: 'below'` clears lower artwork objects in the affected source region, revealing the distinct canvas background. It must never be simulated by painting the current background color over existing objects.
-6. **Separate runtime from examples.** `poster-framework.js` must contain no demo data, presets, controls, or page-specific code. `index.html` owns the six demo scenes, UI, and CSS.
+6. **Separate runtime from examples.** `poster-framework.js` must contain no examples, controls, or page-specific code. `index.html` owns the six demo scenes, UI, and CSS.
 7. **No build system or third-party runtime dependencies.** A modern browser should load the two runtime files directly.
 
 ## Runtime files / ownership
 
 | File | Responsibility | Agent edit guidance |
 | --- | --- | --- |
-| `poster-framework.js` | Public `PosterMask` API; scene validation; geometry markup; mask/clip/pattern compilation; knockout propagation; SVG export | Change for **reusable semantics** or fixes that affect all posters. Never insert sample presets here. |
+| `poster-framework.js` | Public `PosterMask` API; scene validation; geometry markup; mask/clip/pattern compilation; knockout propagation; SVG export | Change for **reusable semantics** or fixes that affect all posters. Never insert examples here. |
 | `index.html` | Six scenes, their styles, 3×3 interaction controls, preview guides, z-order controls, export buttons | Change for **demo composition, UX, and examples**. Avoid duplicating rendering logic here. |
 | `README.md` | This contract, developer orientation, and regression checklist | Keep updated with any new API or semantics. |
 
-Development screenshots and sample SVGs may exist locally; they are **not** runtime dependencies. Ship only the two runtime files plus this README in the release ZIP.
+Development screenshots and sample SVGs may exist locally; they are **not** runtime dependencies. Ship only the runtime files (`poster-framework.js`, `poster-layout.js`) plus this README and `config.md` in the release ZIP.
 
 ## Running / validating
 
@@ -120,6 +122,19 @@ PosterMask.render(scene, document.querySelector('#poster'));
 
 Pattern types: `dots`, `grid`, `stripes`, `horizontal`, `checker`, `rings`. Pattern replacement supports `knockout: 'none' | 'below'` (only `'below'` activates propagation). The demonstration UI calls `horizontal` **Lines** and `fill` **Recolor**. UI select values such as `dots` are **not** effect modes: the demo translates them into `{mode:'pattern', pattern:'dots'}` in `buildScene()`.
 
+## Composition layer — `poster-layout.js`
+
+Full parameter reference with JSON samples: [config.md](config.md).
+
+`window.PosterLayout` is independent of `PosterMask`: it never builds or compiles scenes. Like the scene framework, it is **deterministic and contains no randomness or examples**: every value comes from the caller.
+
+- **`layout(canvas)`** resolves a canvas into plain data. The config nests the way the poster does: the **canvas** (size, background) contains exactly one **frame** (placement, background, border, scene border), which contains its **layout** (type and params), which contains its **text** (`{title, subtitle, caption, color}`). The result has the same nesting with px boxes: scene `slots` and positioned `text` in frame-local coordinates. See the CANVAS block at the top of `poster-layout.js`.
+- **`compose(resolvedCanvas, sceneSVGs, label)`** takes compiled scene strings (from `PosterMask.compile`) and returns the final SVG. Each scene becomes a nested `<svg>` with its own `viewBox` and `preserveAspectRatio="… slice"`, so it is scaled to cover its slot without distortion and clipped to the slot. The frame clips its own contents. Scene IDs, masks and patterns stay isolated inside each scene.
+
+Registries (`{label, defaults, build(params, ctx)}`): `canvases` (solid, splitH, splitV), `placements` (fullBleed, centered, asymmetric, offset), `layouts` (single, editorial, stack, grid, minimal). Add entries with `defineCanvas/definePlacement/defineLayout`; custom layouts can use `PosterLayout.kit.{slot, title, subtitle, fitSize}`. Slots are plain boxes; scenes are always opaque. Only the frame can be transparent (`background: null`). Only one frame per canvas is supported.
+
+In `index.html`, each example spells out its full poster as plain data: `canvas` (with `frame` → `layout` → `text` nested inside) and `scene`; `buildPoster(i)` runs `layout` → compiles the scene once per slot → `compose`. Full-poster snapshots live in `test/snapshots/posters/`.
+
 ## Compilation pipeline — source map
 
 Read the functions in `poster-framework.js` in this order:
@@ -148,7 +163,7 @@ Render the scene background **first** and outside all knockout-bearing object gr
 - New repeating pattern: extend `patternSVG()`, then add its demo choice/definition in `index.html` if desired.
 - New effect mode: extend `MODES`, `normalize()` validation, pass assignment and rendering in `compile()`; explicitly define semantics with overlapping effects.
 - New selective knockout behavior: modify knockout propagation in `compile()` **not** the scene background color; cover interactions with source visibility, z-order, and multiple mask regions.
-- New poster/control: edit `presets`, `modes`, `state`, `buildScene()`, and UI listeners inside `index.html`. Never place presets in the framework.
+- New poster/control: edit `examples`, `modes`, `state`, `buildScene()`, and UI listeners inside `index.html`. Never place examples in the framework.
 
 ## Interaction semantics / priorities
 

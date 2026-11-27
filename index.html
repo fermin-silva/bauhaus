@@ -6,30 +6,42 @@
 <title>PosterMask — Interactive Bauhaus Experiments</title>
 <style>
 :root { color-scheme:dark; --ink:#e9ede6; --muted:#abb3aa; --line:#3b4440; --panel:#202724; --bg:#141a18; }
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}header{max-width:1360px;margin:auto;padding:42px 24px 27px}header .eyebrow{color:#b4caad;letter-spacing:.2em;font-size:11px;font-weight:800}h1{font-size:clamp(35px,5vw,62px);line-height:1.06;letter-spacing:-.055em;margin:10px 0 14px}header p{max-width:820px;font-size:16px;color:var(--muted);margin:0}.info{margin-top:15px;font-size:12px;color:#d1d8cb}.info code{color:#fff;background:#303b35;border-radius:4px;padding:2px 5px}.gallery{max-width:1360px;margin:auto;padding:8px 24px 60px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}.card{border:1px solid var(--line);border-radius:18px;background:var(--panel);overflow:hidden;min-width:0}.cardhead{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:18px 18px 15px}.tag{font-size:11px;color:#a5b3a8;letter-spacing:.12em;text-transform:uppercase}.card h2{font-size:23px;letter-spacing:-.025em;margin:2px 0 0}.buttons{display:flex;gap:7px;flex-wrap:wrap}button{color:#e6f0e8;background:#34433c;border:1px solid #4a5d50;border-radius:8px;padding:7px 10px;cursor:pointer;font:inherit;font-size:12px}button:hover{background:#45594c}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #b5d7ac;outline-offset:2px}.preview{margin:0 18px;display:flex;justify-content:center}.preview svg{display:block;width:100%;max-width:384px;height:auto;aspect-ratio:4/5;border-radius:4px;box-shadow:0 0 0 1px rgba(0,0,0,.35),0 12px 30px rgba(0,0,0,.35)}.controls{padding:16px 18px 20px}.row{display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:12px}.check{display:inline-flex;align-items:center;gap:7px;color:#d4ddd4;font-size:12px;cursor:pointer}.check input{accent-color:#afd7ad}.spacing{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px}input[type=range]{width:95px;accent-color:#afdaa7}.matrix{display:grid;grid-template-columns:minmax(96px,1.05fr) repeat(3,minmax(0,1fr));gap:7px;align-items:center}.colhead{font-size:10px;font-weight:800;color:#aeb9ae;letter-spacing:.08em;text-transform:uppercase}.objectname{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dot{display:inline-block;vertical-align:middle;width:9px;height:9px;border-radius:50%;margin-right:5px}.matrix select{width:100%;min-width:0;font:inherit;font-size:12px;color:#e6eee5;border:1px solid #526156;border-radius:7px;background:#29352e;padding:8px 3px}.legend{font-size:11px;color:#a9b5aa;margin-top:13px}.order{display:flex;gap:8px;align-items:center;margin-top:14px;flex-wrap:wrap}.order label{font-size:11px;color:#c1ccc1}.order button{padding:5px 9px}.small{font-size:11px;color:var(--muted)}footer{max-width:1360px;margin:0 auto;padding:0 24px 40px;color:var(--muted);font-size:12px}@media(max-width:900px){.gallery{grid-template-columns:1fr}.card{max-width:660px;margin:auto;width:100%}}@media(max-width:480px){header{padding:26px 14px}.gallery{padding:8px 10px 40px;gap:15px}.cardhead{padding:14px}.preview{margin:0 12px}.controls{padding:14px 12px}.matrix{grid-template-columns:minmax(77px,.8fr) repeat(3,minmax(0,1fr));gap:4px}.matrix select{font-size:11px;padding:7px 0}.objectname{font-size:11px}.card h2{font-size:19px}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}header{max-width:1360px;margin:auto;padding:42px 24px 27px}header .eyebrow{color:#b4caad;letter-spacing:.2em;font-size:11px;font-weight:800}h1{font-size:clamp(35px,5vw,62px);line-height:1.06;letter-spacing:-.055em;margin:10px 0 14px}header p{max-width:820px;font-size:16px;color:var(--muted);margin:0}.info{margin-top:15px;font-size:12px;color:#d1d8cb}.info code{color:#fff;background:#303b35;border-radius:4px;padding:2px 5px}.gallery{max-width:1360px;margin:auto;padding:8px 24px 60px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}.card{border:1px solid var(--line);border-radius:18px;background:var(--panel);overflow:hidden;min-width:0}.cardhead{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:18px 18px 15px}.tag{font-size:11px;color:#a5b3a8;letter-spacing:.12em;text-transform:uppercase}.card h2{font-size:23px;letter-spacing:-.025em;margin:2px 0 0}.buttons{display:flex;gap:7px;flex-wrap:wrap}button{color:#e6f0e8;background:#34433c;border:1px solid #4a5d50;border-radius:8px;padding:7px 10px;cursor:pointer;font:inherit;font-size:12px}button:hover{background:#45594c}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #b5d7ac;outline-offset:2px}.preview{margin:0 18px;display:flex;justify-content:center}.preview svg{display:block;width:100%;max-width:384px;height:auto;aspect-ratio:4/5;border-radius:4px;box-shadow:0 0 0 1px rgba(0,0,0,.35),0 12px 30px rgba(0,0,0,.35)}.controls{padding:16px 18px 20px}.row{display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:12px}.check{display:inline-flex;align-items:center;gap:7px;color:#d4ddd4;font-size:12px;cursor:pointer}.check input{accent-color:#afd7ad}.spacing{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px}input[type=range]{width:95px;accent-color:#afdaa7}.matrix{display:grid;grid-template-columns:minmax(96px,1.05fr) repeat(3,minmax(0,1fr));gap:7px;align-items:center}.colhead{font-size:10px;font-weight:800;color:#aeb9ae;letter-spacing:.08em;text-transform:uppercase}.objectname{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dot{display:inline-block;vertical-align:middle;width:9px;height:9px;border-radius:50%;margin-right:5px}.matrix select{width:100%;min-width:0;font:inherit;font-size:12px;color:#e6eee5;border:1px solid #526156;border-radius:7px;background:#29352e;padding:8px 3px}.legend{font-size:11px;color:#a9b5aa;margin-top:13px}.order{display:flex;gap:8px;align-items:center;margin-top:14px;flex-wrap:wrap}.order label{font-size:11px;color:#c1ccc1}.order button{padding:5px 9px}.small{font-size:11px;color:var(--muted)}.row.frame{justify-content:flex-start}.row.frame select{font:inherit;font-size:12px;color:#e6eee5;border:1px solid #526156;border-radius:7px;background:#29352e;padding:6px 4px;margin-left:4px}.controls>.colhead{margin-bottom:8px}footer{max-width:1360px;margin:0 auto;padding:0 24px 40px;color:var(--muted);font-size:12px}@media(max-width:900px){.gallery{grid-template-columns:1fr}.card{max-width:660px;margin:auto;width:100%}}@media(max-width:480px){header{padding:26px 14px}.gallery{padding:8px 10px 40px;gap:15px}.cardhead{padding:14px}.preview{margin:0 12px}.controls{padding:14px 12px}.matrix{grid-template-columns:minmax(77px,.8fr) repeat(3,minmax(0,1fr));gap:4px}.matrix select{font-size:11px;padding:7px 0}.objectname{font-size:11px}.card h2{font-size:19px}}
 </style>
 </head>
 <body>
 <header>
   <div class="eyebrow">VECTOR EXPERIMENTS / 01—06</div>
   <h1>Shapes. Regions.<br>Reactions.</h1>
-  <p>Six interactive Bauhaus-inspired posters, powered by one standalone SVG scene compiler. Three rectangular mask regions and three independent objects in each poster. Every effect is computed relative to the object's original geometry.</p>
+  <p>Six interactive Bauhaus-inspired posters, powered by one standalone SVG scene compiler. Each poster spells out its canvas, frame, layout and scene; the scene has three rectangular mask regions and three independent objects. Every effect is computed relative to the object's original geometry.</p>
   <div class="info">No dependencies · No build step · SVG export · Framework lives entirely in <code>poster-framework.js</code></div>
 </header>
 <main class="gallery" id="gallery"></main>
 <footer>Ignore means unchanged geometry. Pattern cells are transparent. “Knock out below” clears earlier objects, not the base paper. In overlapping masks, the later pattern assignment wins; visibility restrictions intersect.</footer>
 <script src="poster-framework.js"></script>
+<script src="poster-layout.js"></script>
 <script>
 /* ==========================================================================
  * EXAMPLES — edit freely. Everything you'd tweak by hand lives in this block.
  *
- * Each poster has:
- *   background  a color, or a list of shapes painted first
- *   objects     shapes in stack order (first = back, last = front)
- *   regions     the three masks A, B, C
- *   rules       per object, what each mask does to it:
- *               'ignore' | 'cutout' | 'inside' | 'fill' | 'outline'
- *               or a pattern name: 'dots' | 'grid' | 'stripes' | 'rings' | 'horizontal' | 'checker'
+ * Each poster is fully spelled out, outside in (each level contains the next):
+ *   canvas          the poster surface: width, height,
+ *                   background {type: 'solid'|'splitH'|'splitV', ...}
+ *     frame         the one frame on the canvas:
+ *                     placement    where it sits: fullBleed | centered | asymmetric | offset
+ *                     background   '#color' or null
+ *                     border       {color, width} around the frame, or null
+ *                     sceneBorder  {color, width} around every scene, or null
+ *       layout      how it arranges scenes + text: single | editorial | stack | grid | minimal
+ *         text      {title, subtitle, caption, color}; each layout uses what it needs
+ *               (every parameter is listed in config.md)
+ *   scene       the artwork (360×450), placed in every slot of the layout:
+ *                 background  a color, or a list of shapes painted first
+ *                 objects     shapes in stack order (first = back, last = front)
+ *                 regions     the three masks A, B, C
+ *                 rules       per object, what each mask does to it:
+ *                             'ignore' | 'cutout' | 'inside' | 'fill' | 'outline'
+ *                             or a pattern name: 'dots' | 'grid' | 'stripes' | 'rings' | 'horizontal' | 'checker'
  * ======================================================================== */
 const rect    = (x, y, width, height, fill) => ({type: 'rect', x, y, width, height, fill});
 const circle  = (cx, cy, r, fill)           => ({type: 'circle', cx, cy, r, fill});
@@ -38,125 +50,221 @@ const polygon = (points, fill)              => ({type: 'polygon', points, fill})
 const path    = (d, fill)                   => ({type: 'path', d, fill});
 const text    = (x, y, text, props, fill)   => ({type: 'text', x, y, text, ...props, fill});
 
-const presets = [
+const examples = [
   {
     name: 'Primary Collision',
     note: 'Interlocking primitives',
-    background: [rect(0, 0, 360, 230, '#f0e5ca'), rect(0, 230, 360, 220, '#dab984')],
-    objects: [
-      {id: 'circle',   name: 'Red circle', ...circle(132, 207, 123, '#c84638')},
-      {id: 'block',    name: 'Blue block', ...rect(130, 66, 171, 290, '#275a85')},
-      {id: 'diagonal', name: 'Black bar',  ...path('M -30 325 L 315 20 L 366 80 L 26 388 Z', '#222c29')},
-    ],
-    regions: {
-      A: rect(43, 115, 170, 185),
-      B: rect(112, 64, 165, 249),
-      C: rect(195, 157, 145, 177),
+    canvas: {
+      width: 800, height: 1000,
+      background: {type: 'solid', color: '#f0e5ca'},
+      frame: {
+        placement: {type: 'fullBleed'},
+        background: null,
+        border: null,
+        sceneBorder: null,
+        layout: {
+          type: 'single', pad: 0,
+          text: {title: 'KOLLISION', subtitle: 'Primärformen', caption: 'Bauhaus · Weimar · 1923', color: '#1f2422'},
+        },
+      },
     },
-    rules: {
-      circle:   {A: 'dots',   B: 'ignore',  C: 'cutout'},
-      block:    {A: 'ignore', B: 'grid',    C: 'inside'},
-      diagonal: {A: 'cutout', B: 'stripes', C: 'ignore'},
+    scene: {
+      background: [rect(0, 0, 360, 230, '#f0e5ca'), rect(0, 230, 360, 220, '#dab984')],
+      objects: [
+        {id: 'circle',   name: 'Red circle', ...circle(132, 207, 123, '#c84638')},
+        {id: 'block',    name: 'Blue block', ...rect(130, 66, 171, 290, '#275a85')},
+        {id: 'diagonal', name: 'Black bar',  ...path('M -30 325 L 315 20 L 366 80 L 26 388 Z', '#222c29')},
+      ],
+      regions: {
+        A: rect(43, 115, 170, 185),
+        B: rect(112, 64, 165, 249),
+        C: rect(195, 157, 145, 177),
+      },
+      rules: {
+        circle:   {A: 'dots',   B: 'ignore',  C: 'cutout'},
+        block:    {A: 'ignore', B: 'grid',    C: 'inside'},
+        diagonal: {A: 'cutout', B: 'stripes', C: 'ignore'},
+      },
     },
   },
   {
     name: 'Orbit & Echo',
     note: 'Offset discs and rotations',
-    background: '#ede0be',
-    objects: [
-      {id: 'sun',    name: 'Coral disc',  ...circle(169, 190, 143, '#d7533d')},
-      {id: 'orbit',  name: 'Navy orbit',  ...ellipse(173, 242, 135, 86, '#245576')},
-      {id: 'stripe', name: 'Yellow beam', ...path('M 0 41 L 340 6 L 358 69 L 18 105 Z', '#d9a13c')},
-    ],
-    regions: {
-      A: rect(52, 70, 192, 168),
-      B: rect(137, 118, 178, 186),
-      C: rect(68, 205, 245, 150),
+    canvas: {
+      width: 800, height: 1000,
+      background: {type: 'solid', color: '#245576'},
+      frame: {
+        placement: {type: 'centered', margin: .08},
+        background: '#f4ead7',
+        border: null,
+        sceneBorder: null,
+        layout: {
+          type: 'editorial', pad: .07, textHeight: .24, textPosition: 'bottom', titleWidth: .85,
+          text: {title: 'ORBIT', subtitle: 'Kreis und Bahn', caption: 'Bauhaus · Weimar · 1924', color: '#1f2422'},
+        },
+      },
     },
-    rules: {
-      sun:    {A: 'rings',  B: 'cutout',  C: 'ignore'},
-      orbit:  {A: 'inside', B: 'dots',    C: 'ignore'},
-      stripe: {A: 'ignore', B: 'stripes', C: 'cutout'},
+    scene: {
+      background: '#ede0be',
+      objects: [
+        {id: 'sun',    name: 'Coral disc',  ...circle(169, 190, 143, '#d7533d')},
+        {id: 'orbit',  name: 'Navy orbit',  ...ellipse(173, 242, 135, 86, '#245576')},
+        {id: 'stripe', name: 'Yellow beam', ...path('M 0 41 L 340 6 L 358 69 L 18 105 Z', '#d9a13c')},
+      ],
+      regions: {
+        A: rect(52, 70, 192, 168),
+        B: rect(137, 118, 178, 186),
+        C: rect(68, 205, 245, 150),
+      },
+      rules: {
+        sun:    {A: 'rings',  B: 'cutout',  C: 'ignore'},
+        orbit:  {A: 'inside', B: 'dots',    C: 'ignore'},
+        stripe: {A: 'ignore', B: 'stripes', C: 'cutout'},
+      },
     },
   },
   {
     name: 'Type & Geometry',
     note: 'Typographic masking',
-    background: [rect(0, 0, 360, 220, '#f3ebd7'), rect(0, 220, 360, 230, '#aeb8a4')],
-    objects: [
-      {id: 'word', name: 'FORM text',    ...text(18, 240, 'FORM', {fontSize: 110, fontWeight: 900, letterSpacing: -8}, '#1e3431')},
-      {id: 'red',  name: 'Red panel',    ...rect(92, 56, 217, 284, '#c74c3e')},
-      {id: 'disk', name: 'Ochre circle', ...circle(175, 222, 115, '#d2a13e')},
-    ],
-    regions: {
-      A: rect(22, 92, 224, 140),
-      B: rect(113, 56, 192, 228),
-      C: rect(53, 194, 274, 168),
+    canvas: {
+      width: 800, height: 1000,
+      background: {type: 'splitH', colors: ['#f3ebd7', '#1e3431'], at: .62},
+      frame: {
+        placement: {type: 'asymmetric', top: .07, right: .07, bottom: .2, left: .07},
+        background: '#f3ebd7',
+        border: null,
+        sceneBorder: {color: '#1e3431', width: 4},
+        layout: {
+          type: 'single', pad: .05,
+          text: {title: 'FORM', subtitle: 'Schrift und Geometrie', caption: 'Bauhaus · Dessau · 1925', color: '#1f2422'},
+        },
+      },
     },
-    rules: {
-      word: {A: 'dots',   B: 'ignore',  C: 'grid'},
-      red:  {A: 'cutout', B: 'stripes', C: 'ignore'},
-      disk: {A: 'ignore', B: 'dots',    C: 'inside'},
+    scene: {
+      background: [rect(0, 0, 360, 220, '#f3ebd7'), rect(0, 220, 360, 230, '#aeb8a4')],
+      objects: [
+        {id: 'word', name: 'FORM text',    ...text(18, 240, 'FORM', {fontSize: 110, fontWeight: 900, letterSpacing: -8}, '#1e3431')},
+        {id: 'red',  name: 'Red panel',    ...rect(92, 56, 217, 284, '#c74c3e')},
+        {id: 'disk', name: 'Ochre circle', ...circle(175, 222, 115, '#d2a13e')},
+      ],
+      regions: {
+        A: rect(22, 92, 224, 140),
+        B: rect(113, 56, 192, 228),
+        C: rect(53, 194, 274, 168),
+      },
+      rules: {
+        word: {A: 'dots',   B: 'ignore',  C: 'grid'},
+        red:  {A: 'cutout', B: 'stripes', C: 'ignore'},
+        disk: {A: 'ignore', B: 'dots',    C: 'inside'},
+      },
     },
   },
   {
     name: 'Angular Rhythm',
     note: 'Hard edges and negative space',
-    background: '#eee2c8',
-    objects: [
-      {id: 'blue',  name: 'Blue triangle', ...polygon('27,348 196,35 351,349', '#245985')},
-      {id: 'black', name: 'Black square',  ...rect(98, 91, 185, 202, '#252c29')},
-      {id: 'red',   name: 'Red wedge',     ...path('M 0 90 L 330 31 L 351 98 L 18 158 Z', '#cb4c3c')},
-    ],
-    regions: {
-      A: rect(67, 53, 177, 215),
-      B: rect(131, 106, 177, 198),
-      C: rect(44, 209, 257, 129),
+    canvas: {
+      width: 800, height: 1000,
+      background: {type: 'solid', color: '#dcc9a3'},
+      frame: {
+        placement: {type: 'offset', width: .72, height: .64, corner: 'top-right', inset: .08, bleed: .06},
+        background: null,
+        border: {color: '#252c29', width: 6},
+        sceneBorder: null,
+        layout: {
+          type: 'single', pad: 0,
+          text: {title: 'RHYTHMUS', subtitle: 'Kante und Raum', caption: 'Bauhaus · Dessau · 1926', color: '#1f2422'},
+        },
+      },
     },
-    rules: {
-      blue:  {A: 'grid',   B: 'cutout', C: 'ignore'},
-      black: {A: 'ignore', B: 'dots',   C: 'stripes'},
-      red:   {A: 'cutout', B: 'ignore', C: 'inside'},
+    scene: {
+      background: '#eee2c8',
+      objects: [
+        {id: 'blue',  name: 'Blue triangle', ...polygon('27,348 196,35 351,349', '#245985')},
+        {id: 'black', name: 'Black square',  ...rect(98, 91, 185, 202, '#252c29')},
+        {id: 'red',   name: 'Red wedge',     ...path('M 0 90 L 330 31 L 351 98 L 18 158 Z', '#cb4c3c')},
+      ],
+      regions: {
+        A: rect(67, 53, 177, 215),
+        B: rect(131, 106, 177, 198),
+        C: rect(44, 209, 257, 129),
+      },
+      rules: {
+        blue:  {A: 'grid',   B: 'cutout', C: 'ignore'},
+        black: {A: 'ignore', B: 'dots',   C: 'stripes'},
+        red:   {A: 'cutout', B: 'ignore', C: 'inside'},
+      },
     },
   },
   {
     name: 'Modular Repetition',
     note: 'Grids of repeating bars',
-    background: [rect(0, 0, 360, 450, '#e8d9bd'), rect(0, 327, 360, 123, '#d3b789')],
-    objects: [
-      {id: 'bars',   name: 'Blue columns', ...path('M 43 33 H 88 V 383 H 43 Z M 123 33 H 168 V 383 H 123 Z M 203 33 H 248 V 383 H 203 Z M 283 33 H 328 V 383 H 283 Z', '#285c83')},
-      {id: 'circle', name: 'Red circle',   ...circle(177, 212, 130, '#cb4b3d')},
-      {id: 'stripe', name: 'Ink band',     ...rect(32, 173, 295, 87, '#242b29')},
-    ],
-    regions: {
-      A: rect(51, 64, 189, 162),
-      B: rect(103, 143, 214, 162),
-      C: rect(56, 215, 249, 153),
+    canvas: {
+      width: 800, height: 1000,
+      background: {type: 'splitV', colors: ['#e8d9bd', '#285c83'], at: .5},
+      frame: {
+        placement: {type: 'centered', margin: .07},
+        background: '#f4ead7',
+        border: {color: '#1f2422', width: 4},
+        sceneBorder: {color: '#1f2422', width: 3},
+        layout: {
+          type: 'stack', pad: .05, gap: .03, weights: [1, 1], caption: true,
+          text: {title: 'MODUL', subtitle: 'Wiederholung', caption: 'Bauhaus · Dessau · 1926', color: '#1f2422'},
+        },
+      },
     },
-    rules: {
-      bars:   {A: 'dots',   B: 'ignore',  C: 'grid'},
-      circle: {A: 'ignore', B: 'cutout',  C: 'rings'},
-      stripe: {A: 'inside', B: 'stripes', C: 'ignore'},
+    scene: {
+      background: [rect(0, 0, 360, 450, '#e8d9bd'), rect(0, 327, 360, 123, '#d3b789')],
+      objects: [
+        {id: 'bars',   name: 'Blue columns', ...path('M 43 33 H 88 V 383 H 43 Z M 123 33 H 168 V 383 H 123 Z M 203 33 H 248 V 383 H 203 Z M 283 33 H 328 V 383 H 283 Z', '#285c83')},
+        {id: 'circle', name: 'Red circle',   ...circle(177, 212, 130, '#cb4b3d')},
+        {id: 'stripe', name: 'Ink band',     ...rect(32, 173, 295, 87, '#242b29')},
+      ],
+      regions: {
+        A: rect(51, 64, 189, 162),
+        B: rect(103, 143, 214, 162),
+        C: rect(56, 215, 249, 153),
+      },
+      rules: {
+        bars:   {A: 'dots',   B: 'ignore',  C: 'grid'},
+        circle: {A: 'ignore', B: 'cutout',  C: 'rings'},
+        stripe: {A: 'inside', B: 'stripes', C: 'ignore'},
+      },
     },
   },
   {
     name: 'Chromatic Balance',
     note: 'Discs, bands, clean divisions',
-    background: [rect(0, 0, 360, 200, '#f4e8ce'), rect(0, 200, 360, 250, '#e3bd83')],
-    objects: [
-      {id: 'square', name: 'Blue rectangle', ...rect(37, 63, 285, 292, '#245679')},
-      {id: 'disc',   name: 'Yellow disc',    ...circle(183, 207, 130, '#dfad42')},
-      {id: 'red',    name: 'Red diagonal',   ...path('M -30 295 L 303 11 L 355 76 L 22 358 Z', '#c94739')},
-    ],
-    regions: {
-      A: rect(34, 117, 178, 184),
-      B: rect(123, 67, 177, 222),
-      C: rect(180, 190, 162, 155),
+    canvas: {
+      width: 800, height: 1000,
+      background: {type: 'solid', color: '#f4e8ce'},
+      frame: {
+        placement: {type: 'fullBleed'},
+        background: null,
+        border: null,
+        sceneBorder: null,
+        layout: {
+          type: 'minimal', pad: .08, size: .46, aspect: 1.25, cx: 1 / 2, cy: 2 / 5, caption: true,
+          text: {title: 'GLEICHGEWICHT', subtitle: 'Form und Farbe', caption: 'Form und Farbe', color: '#1f2422'},
+        },
+      },
     },
-    rules: {
-      square: {A: 'grid',    B: 'ignore', C: 'cutout'},
-      disc:   {A: 'stripes', B: 'dots',   C: 'ignore'},
-      red:    {A: 'cutout',  B: 'ignore', C: 'rings'},
+    scene: {
+      background: [rect(0, 0, 360, 200, '#f4e8ce'), rect(0, 200, 360, 250, '#e3bd83')],
+      objects: [
+        {id: 'square', name: 'Blue rectangle', ...rect(37, 63, 285, 292, '#245679')},
+        {id: 'disc',   name: 'Yellow disc',    ...circle(183, 207, 130, '#dfad42')},
+        {id: 'red',    name: 'Red diagonal',   ...path('M -30 295 L 303 11 L 355 76 L 22 358 Z', '#c94739')},
+      ],
+      regions: {
+        A: rect(34, 117, 178, 184),
+        B: rect(123, 67, 177, 222),
+        C: rect(180, 190, 162, 155),
+      },
+      rules: {
+        square: {A: 'grid',    B: 'ignore', C: 'cutout'},
+        disc:   {A: 'stripes', B: 'dots',   C: 'ignore'},
+        red:    {A: 'cutout',  B: 'ignore', C: 'rings'},
+      },
     },
   },
 ];
@@ -171,11 +279,11 @@ const style = {
 };
 
 /* ==========================================================================
- * SCENE BUILDER — turns a preset + its current UI state into a PosterMask scene.
+ * BUILDERS — turn an example + its current UI state into a scene and a poster.
  * ======================================================================== */
-const PM = PosterMask;
-const freshState = p => ({rules: structuredClone(p.rules), knockout: false, guides: true, spacing: style.spacing, order: p.objects.map(o => o.id)});
-const state = presets.map(freshState);
+const PM = PosterMask, PL = PosterLayout;
+const freshState = p => ({rules: structuredClone(p.scene.rules), knockout: false, guides: false, spacing: style.spacing, order: p.scene.objects.map(o => o.id), canvas: structuredClone(p.canvas)});
+const state = examples.map(freshState);
 
 function ruleToEffect(region, choice, knockout) {
   if (choice === 'outline') return PM.effect('outline', region, style.outline);
@@ -185,16 +293,28 @@ function ruleToEffect(region, choice, knockout) {
 }
 
 function buildScene(i) {
-  const p = presets[i], s = state[i];
+  const p = examples[i].scene, s = state[i];
   const patterns = Object.fromEntries(PM.list().patterns.map(x =>
     [x, PM.pattern(x, {spacing: s.spacing, radius: s.spacing * style.patternRadius, strokeWidth: style.patternStroke})]));
   return {
-    width: 360, height: 450, label: p.name, background: p.background, regions: p.regions, patterns,
+    width: 360, height: 450, label: examples[i].name, background: p.background, regions: p.regions, patterns,
     objects: s.order.map(id => ({
       ...p.objects.find(o => o.id === id),
       effects: Object.entries(s.rules[id]).map(([region, choice]) => ruleToEffect(region, choice, s.knockout)),
     })),
   };
+}
+
+// What a frame toggle switches on when the example itself leaves it off.
+const frameOn = {background: '#f4ead7', border: {color: '#1f2422', width: 5}, sceneBorder: {color: '#1f2422', width: 3}};
+
+// Canvas (frame, layout, text inside) -> resolved boxes; the scene is compiled as-is, once per slot.
+function buildPoster(i) {
+  const p = examples[i];
+  const resolved = PL.layout(state[i].canvas);
+  const scene = buildScene(i);
+  const scenes = resolved.frame.layout.slots.map(() => PM.compile(scene));
+  return PL.compose(resolved, scenes, p.name);
 }
 
 /* ==========================================================================
@@ -205,35 +325,54 @@ const modes=[...['ignore','cutout','inside'].map(m=>[m,PM.effects[m].label]),
   ...Object.entries(PM.patterns).map(([k,p])=>[k,p.label]),
   ['fill',PM.effects.fill.label],['outline',PM.effects.outline.label]];
 const $=(sel,el=document)=>el.querySelector(sel);
+function frameOptions(table){return Object.entries(table).map(([v,d])=>`<option value="${v}">${d.label}</option>`).join('')}
 function selectOptions(value){return modes.map(([v,name])=>`<option value="${v}" ${value===v?'selected':''}>${name}</option>`).join('')}
 function setup(i){
-  const p=presets[i],s=state[i],card=document.createElement('section');card.className='card';card.innerHTML=`
+  const p=examples[i],s=state[i],card=document.createElement('section');card.className='card';card.innerHTML=`
     <div class="cardhead"><div><div class="tag">Experiment 0${i+1} · ${p.note}</div><h2>${p.name}</h2></div>
     <div class="buttons"><button data-action="reset">Reset</button><button data-action="export">Export SVG ↧</button></div></div>
     <div class="preview" aria-label="${p.name} SVG preview"></div>
     <div class="controls">
+      <div class="colhead">Canvas</div>
+      <div class="row frame">
+        <label class="small">Background <select data-canvas>${frameOptions(PL.canvases)}</select></label>
+      </div>
+      <div class="colhead">Frame</div>
+      <div class="row frame">
+        <label class="small">Placement <select data-frame="placement">${frameOptions(PL.placements)}</select></label>
+        <label class="small">Layout <select data-frame="layout">${frameOptions(PL.layouts)}</select></label>
+        <label class="check"><input type="checkbox" data-frame-on="background"> Background</label>
+        <label class="check"><input type="checkbox" data-frame-on="border"> Frame border</label>
+        <label class="check"><input type="checkbox" data-frame-on="sceneBorder"> Scene border</label>
+      </div>
+      <div class="colhead">Scene</div>
       <div class="row"><label class="check"><input type="checkbox" data-toggle="knockout"> Knock out objects below</label>
-      <label class="check"><input type="checkbox" data-toggle="guides" checked> Show mask boundaries</label>
+      <label class="check"><input type="checkbox" data-toggle="guides"> Show mask boundaries</label>
       <label class="spacing">Spacing <input type="range" data-spacing min="9" max="34" value="${s.spacing}"> <output data-readout>${s.spacing}</output></label></div>
       <div class="matrix"><div class="colhead">Object</div><div class="colhead">Mask A</div><div class="colhead">Mask B</div><div class="colhead">Mask C</div>
-      ${p.objects.map(o=>`<div class="objectname" title="${o.name}"><span class="dot" style="background:${o.fill}"></span>${o.name}</div>`+['A','B','C'].map(r=>`<select aria-label="${o.name} mask ${r}" data-object="${o.id}" data-region="${r}">${selectOptions(s.rules[o.id][r])}</select>`).join('')).join('')}</div>
+      ${p.scene.objects.map(o=>`<div class="objectname" title="${o.name}"><span class="dot" style="background:${o.fill}"></span>${o.name}</div>`+['A','B','C'].map(r=>`<select aria-label="${o.name} mask ${r}" data-object="${o.id}" data-region="${r}">${selectOptions(s.rules[o.id][r])}</select>`).join('')).join('')}</div>
       <div class="order"><label>Stack order (back → front):</label><span data-order></span></div>
       <div class="legend">Pattern gaps are transparent. Each pattern/cutout is confined to the original shape. Later regions replace earlier materials.</div>
     </div>`;
   $('#gallery').appendChild(card);
-  function updateOrder(){ $('[data-order]',card).innerHTML=s.order.map((id,j)=>`<button data-move="${id}" title="Move ${id} forward">${j+1}. ${p.objects.find(o=>o.id===id).name} ${j<s.order.length-1?'↑':''}</button>`).join('') }
+  // Show the current frame state in the frame controls.
+  function syncFrame(){
+    $('[data-canvas]',card).value=s.canvas.background.type;
+    card.querySelectorAll('[data-frame]').forEach(el=>el.value=s.canvas.frame[el.dataset.frame].type);
+    card.querySelectorAll('[data-frame-on]').forEach(el=>el.checked=!!s.canvas.frame[el.dataset.frameOn]);
+  }
+  function updateOrder(){ $('[data-order]',card).innerHTML=s.order.map((id,j)=>`<button data-move="${id}" title="Move ${id} forward">${j+1}. ${p.scene.objects.find(o=>o.id===id).name} ${j<s.order.length-1?'↑':''}</button>`).join('') }
   function update(){
-    const svg=PosterMask.render(buildScene(i),$('.preview',card));
+    const preview=$('.preview',card);preview.innerHTML=buildPoster(i);
     if(s.guides){
-      // Guides are UI-only: not part of exported art or the framework.
-      const ns='http://www.w3.org/2000/svg';
-      Object.entries(p.regions).forEach(([id,r],k)=>{
-        const outline=document.createElementNS(ns,'rect');
-        for(const [key,value] of Object.entries({x:r.x,y:r.y,width:r.width,height:r.height,fill:'none',stroke:['#f2cb70','#a8e3ca','#e9a47d'][k],'stroke-width':2,'stroke-dasharray':'7 5'}))outline.setAttribute(key,value);
-        svg.appendChild(outline);
-        const box=document.createElementNS(ns,'rect');for(const [key,value] of Object.entries({x:r.x+6,y:r.y+6,width:24,height:23,rx:4,fill:['#f2cb70','#a8e3ca','#e9a47d'][k]}))box.setAttribute(key,value);svg.appendChild(box);
-        const text=document.createElementNS(ns,'text');for(const [key,value] of Object.entries({x:r.x+18,y:r.y+22,'font-size':14,'font-weight':800,'text-anchor':'middle',fill:'#182523'}))text.setAttribute(key,value);text.textContent=id;svg.appendChild(text);
-      });
+      // Guides are UI-only: drawn inside each embedded scene, never exported.
+      const ns='http://www.w3.org/2000/svg',colors=['#f2cb70','#a8e3ca','#e9a47d'];
+      const draw=(svg,name,attrs,text)=>{const el=document.createElementNS(ns,name);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);if(text)el.textContent=text;svg.appendChild(el)};
+      preview.querySelectorAll('[data-slot]').forEach(svg=>Object.entries(p.scene.regions).forEach(([id,r],k)=>{
+        draw(svg,'rect',{x:r.x,y:r.y,width:r.width,height:r.height,fill:'none',stroke:colors[k],'stroke-width':2,'stroke-dasharray':'7 5'});
+        draw(svg,'rect',{x:r.x+6,y:r.y+6,width:24,height:23,rx:4,fill:colors[k]});
+        draw(svg,'text',{x:r.x+18,y:r.y+22,'font-size':14,'font-weight':800,'text-anchor':'middle',fill:'#182523'},id);
+      }));
     }
     updateOrder();
   }
@@ -241,6 +380,11 @@ function setup(i){
     const t=ev.target;
     if(t.matches('[data-object]')) s.rules[t.dataset.object][t.dataset.region]=t.value;
     if(t.matches('[data-toggle]'))s[t.dataset.toggle]=t.checked;
+    // Switching type keeps the example's params when it's the example's own type; otherwise only the type is set and the library fills in its defaults.
+    const as=(type,own)=>own.type===type?structuredClone(own):{type};
+    if(t.matches('[data-frame]')){const k=t.dataset.frame,f=s.canvas.frame;f[k]=as(t.value,p.canvas.frame[k]);if(k==='layout')f.layout.text=structuredClone(p.canvas.frame.layout.text)}
+    if(t.matches('[data-canvas]'))s.canvas.background=as(t.value,p.canvas.background);
+    if(t.matches('[data-frame-on]')){const k=t.dataset.frameOn;s.canvas.frame[k]=t.checked?structuredClone(p.canvas.frame[k]||frameOn[k]):null}
     update();
   });
   card.addEventListener('input',ev=>{
@@ -248,21 +392,26 @@ function setup(i){
   });
   card.addEventListener('click',ev=>{
     const btn=ev.target.closest('button');if(!btn)return;
-    if(btn.dataset.action==='export')PosterMask.download(buildScene(i),'poster-'+(i+1)+'-'+p.name.toLowerCase().replaceAll(' ','-')+'.svg');
+    if(btn.dataset.action==='export'){
+      const url=URL.createObjectURL(new Blob([buildPoster(i)],{type:'image/svg+xml;charset=utf-8'}));
+      const a=document.createElement('a');a.href=url;a.download='poster-'+(i+1)+'-'+p.name.toLowerCase().replaceAll(' ','-').replaceAll('&','and')+'.svg';a.click();
+      setTimeout(()=>URL.revokeObjectURL(url),1000);
+    }
     if(btn.dataset.action==='reset'){
       state[i]=Object.assign(s,freshState(p));
       card.querySelectorAll('[data-object]').forEach(el=>el.value=s.rules[el.dataset.object][el.dataset.region]);
       card.querySelectorAll('[data-toggle]').forEach(el=>el.checked=s[el.dataset.toggle]);
-      $('[data-spacing]',card).value=s.spacing;$('[data-readout]',card).textContent=s.spacing;update();
+      $('[data-spacing]',card).value=s.spacing;$('[data-readout]',card).textContent=s.spacing;syncFrame();update();
     }
     if(btn.dataset.move){
       const j=s.order.indexOf(btn.dataset.move);
       if(j<s.order.length-1){[s.order[j],s.order[j+1]]=[s.order[j+1],s.order[j]];update()}
     }
   });
-  update();
+  syncFrame();update();
 }
-presets.forEach((p,i)=>setup(i));
+examples.forEach((p,i)=>setup(i));
+
 </script>
 </body>
 </html>

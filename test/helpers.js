@@ -1,4 +1,4 @@
-// Test helpers: load the browser runtime and demo presets into Node without a DOM.
+// Test helpers: load the browser runtime and demo examples into Node without a DOM.
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
@@ -12,14 +12,20 @@ function loadPosterMask() {
   return ctx.window.PosterMask;
 }
 
+function loadPosterLayout() {
+  const ctx = {window: {}};
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'poster-layout.js'), 'utf8'), ctx);
+  return ctx.window.PosterLayout;
+}
+
 // Evaluates the demo data portion of index.html (everything before the UI banner)
 // so snapshots track the real six scenes instead of a copy.
 function loadDemo() {
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   const script = html.split('<script>')[1].split('</script>')[0];
   const dataOnly = script.split(/\/\* =+\n \* UI —/)[0];
-  const ctx = {structuredClone, document: null, PosterMask: loadPosterMask()};
-  vm.runInNewContext(dataOnly + ';this.presets=presets;this.state=state;this.buildScene=buildScene;', ctx);
+  const ctx = {structuredClone, document: null, PosterMask: loadPosterMask(), PosterLayout: loadPosterLayout()};
+  vm.runInNewContext(dataOnly + ';this.examples=examples;this.state=state;this.buildScene=buildScene;this.buildPoster=buildPoster;', ctx);
   return ctx;
 }
 
@@ -44,4 +50,4 @@ function matchSnapshot(assert, name, svg) {
   assert.strictEqual(pretty, fs.readFileSync(file, 'utf8'), `snapshot mismatch: ${name} (UPDATE=1 to accept)`);
 }
 
-module.exports = {loadPosterMask, loadDemo, normalizeIds, matchSnapshot};
+module.exports = {loadPosterMask, loadPosterLayout, loadDemo, normalizeIds, matchSnapshot};

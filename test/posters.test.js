@@ -8,7 +8,7 @@ const PM = loadPosterMask();
 const demo = loadDemo();
 
 // Golden SVGs for every demo poster, with knockout off and on.
-demo.presets.forEach((p, i) => {
+demo.examples.forEach((p, i) => {
   const slug = `${i + 1}-${p.name.toLowerCase().replace(/[^a-z]+/g, '-')}`;
   for (const knockout of [false, true]) {
     test(`snapshot: ${p.name}${knockout ? ' (knockout)' : ''}`, () => {
@@ -17,6 +17,9 @@ demo.presets.forEach((p, i) => {
       demo.state[i].knockout = false;
     });
   }
+  test(`snapshot: ${p.name} (full poster)`, () => {
+    matchSnapshot(assert, 'posters/' + slug, demo.buildPoster(i));
+  });
 });
 
 const regions = {A: {type: 'rect', x: 0, y: 0, width: 100, height: 100}, B: {type: 'rect', x: 50, y: 50, width: 100, height: 100}};
