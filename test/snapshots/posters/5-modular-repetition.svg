@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000" role="img" aria-label="Modular Repetition" preserveAspectRatio="xMidYMid meet">
-<rect x="0" y="0" width="400" height="1000" fill="#e8d9bd"/>
-<rect x="400" y="0" width="400" height="1000" fill="#285c83"/>
+<rect x="0" y="0" width="400" height="1000" fill="#F5F2E8"/>
+<rect x="400" y="0" width="400" height="1000" fill="#1E3878"/>
 <svg x="56" y="56" width="688" height="888" overflow="hidden" data-frame="centered">
-<rect x="0" y="0" width="688" height="888" fill="#f4ead7"/>
+<rect x="0" y="0" width="688" height="888" fill="#F5F2E8"/>
 <svg x="34.4" y="34.4" width="619.2" height="359.32" viewBox="0 0 360 450" preserveAspectRatio="xMidYMid slice" overflow="hidden" data-slot="0">
 <defs>
 <clipPath id="ID0-region-A" clipPathUnits="userSpaceOnUse">
@@ -46,10 +46,10 @@
 <rect x="0" y="0" width="360" height="450" fill="white"/>
 </mask>
 <pattern id="ID0-pattern-bars-dots-0" patternUnits="userSpaceOnUse" width="18" height="18">
-<circle cx="9" cy="9" r="3.96" fill="#285c83"/>
+<circle cx="9" cy="9" r="3.96" fill="#1E3878"/>
 </pattern>
 <pattern id="ID0-pattern-bars-grid-1" patternUnits="userSpaceOnUse" width="18" height="18">
-<path d="M 0 0 H 18 M 0 0 V 18" stroke="#285c83" stroke-width="2.5" fill="none"/>
+<path d="M 0 0 H 18 M 0 0 V 18" stroke="#1E3878" stroke-width="2.5" fill="none"/>
 </pattern>
 <mask id="ID0-vis-circle" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="360" height="450">
 <rect x="0" y="0" width="360" height="450" fill="black"/>
@@ -68,7 +68,7 @@
 <rect x="0" y="0" width="360" height="450" fill="white"/>
 </mask>
 <pattern id="ID0-pattern-circle-rings-1" patternUnits="userSpaceOnUse" width="18" height="18">
-<circle cx="9" cy="9" r="6.3" fill="none" stroke="#cb4b3d" stroke-width="2.5"/>
+<circle cx="9" cy="9" r="6.3" fill="none" stroke="#C8302A" stroke-width="2.5"/>
 </pattern>
 <mask id="ID0-vis-stripe" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="360" height="450">
 <rect x="0" y="0" width="360" height="450" fill="black"/>
@@ -86,16 +86,16 @@
 <rect x="0" y="0" width="360" height="450" fill="white"/>
 </mask>
 <pattern id="ID0-pattern-stripe-stripes-1" patternUnits="userSpaceOnUse" width="18" height="18">
-<path d="M -18 18 L 18 -18 M 0 36 L 36 0" stroke="#242b29" stroke-width="4.25" fill="none"/>
+<path d="M -18 18 L 18 -18 M 0 36 L 36 0" stroke="#1A1A18" stroke-width="4.25" fill="none"/>
 </pattern>
 </defs>
-<rect fill="#e8d9bd" x="0" y="0" width="360" height="450"/>
-<rect fill="#d3b789" x="0" y="327" width="360" height="123"/>
+<rect fill="#F5F2E8" x="0" y="0" width="360" height="450"/>
+<rect fill="#8A8680" x="0" y="327" width="360" height="123"/>
 <g data-object="bars">
 <g mask="url(#ID0-vis-bars)">
 <g clip-path="url(#ID0-shape-bars)">
 <g mask="url(#ID0-mat-bars)">
-<path fill="#285c83" d="M 43 33 H 88 V 383 H 43 Z M 123 33 H 168 V 383 H 123 Z M 203 33 H 248 V 383 H 203 Z M 283 33 H 328 V 383 H 283 Z"/>
+<path fill="#1E3878" d="M 43 33 H 88 V 383 H 43 Z M 123 33 H 168 V 383 H 123 Z M 203 33 H 248 V 383 H 203 Z M 283 33 H 328 V 383 H 283 Z"/>
 </g>
 <g mask="url(#ID0-pass-bars-0)">
 <g clip-path="url(#ID0-region-A)">
@@ -114,7 +114,7 @@
 <g mask="url(#ID0-vis-circle)">
 <g clip-path="url(#ID0-shape-circle)">
 <g mask="url(#ID0-mat-circle)">
-<circle fill="#cb4b3d" cx="177" cy="212" r="130"/>
+<circle fill="#C8302A" cx="177" cy="212" r="130"/>
 </g>
 <g mask="url(#ID0-pass-circle-1)">
 <g clip-path="url(#ID0-region-C)">
@@ -128,7 +128,7 @@
 <g mask="url(#ID0-vis-stripe)">
 <g clip-path="url(#ID0-shape-stripe)">
 <g mask="url(#ID0-mat-stripe)">
-<rect fill="#242b29" x="32" y="173" width="295" height="87"/>
+<rect fill="#1A1A18" x="32" y="173" width="295" height="87"/>
 </g>
 <g mask="url(#ID0-pass-stripe-1)">
 <g clip-path="url(#ID0-region-B)">
@@ -182,10 +182,10 @@
 <rect x="0" y="0" width="360" height="450" fill="white"/>
 </mask>
 <pattern id="ID1-pattern-bars-dots-0" patternUnits="userSpaceOnUse" width="18" height="18">
-<circle cx="9" cy="9" r="3.96" fill="#285c83"/>
+<circle cx="9" cy="9" r="3.96" fill="#1E3878"/>
 </pattern>
 <pattern id="ID1-pattern-bars-grid-1" patternUnits="userSpaceOnUse" width="18" height="18">
-<path d="M 0 0 H 18 M 0 0 V 18" stroke="#285c83" stroke-width="2.5" fill="none"/>
+<path d="M 0 0 H 18 M 0 0 V 18" stroke="#1E3878" stroke-width="2.5" fill="none"/>
 </pattern>
 <mask id="ID1-vis-circle" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="360" height="450">
 <rect x="0" y="0" width="360" height="450" fill="black"/>
@@ -204,7 +204,7 @@
 <rect x="0" y="0" width="360" height="450" fill="white"/>
 </mask>
 <pattern id="ID1-pattern-circle-rings-1" patternUnits="userSpaceOnUse" width="18" height="18">
-<circle cx="9" cy="9" r="6.3" fill="none" stroke="#cb4b3d" stroke-width="2.5"/>
+<circle cx="9" cy="9" r="6.3" fill="none" stroke="#C8302A" stroke-width="2.5"/>
 </pattern>
 <mask id="ID1-vis-stripe" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="360" height="450">
 <rect x="0" y="0" width="360" height="450" fill="black"/>
@@ -222,16 +222,16 @@
 <rect x="0" y="0" width="360" height="450" fill="white"/>
 </mask>
 <pattern id="ID1-pattern-stripe-stripes-1" patternUnits="userSpaceOnUse" width="18" height="18">
-<path d="M -18 18 L 18 -18 M 0 36 L 36 0" stroke="#242b29" stroke-width="4.25" fill="none"/>
+<path d="M -18 18 L 18 -18 M 0 36 L 36 0" stroke="#1A1A18" stroke-width="4.25" fill="none"/>
 </pattern>
 </defs>
-<rect fill="#e8d9bd" x="0" y="0" width="360" height="450"/>
-<rect fill="#d3b789" x="0" y="327" width="360" height="123"/>
+<rect fill="#F5F2E8" x="0" y="0" width="360" height="450"/>
+<rect fill="#8A8680" x="0" y="327" width="360" height="123"/>
 <g data-object="bars">
 <g mask="url(#ID1-vis-bars)">
 <g clip-path="url(#ID1-shape-bars)">
 <g mask="url(#ID1-mat-bars)">
-<path fill="#285c83" d="M 43 33 H 88 V 383 H 43 Z M 123 33 H 168 V 383 H 123 Z M 203 33 H 248 V 383 H 203 Z M 283 33 H 328 V 383 H 283 Z"/>
+<path fill="#1E3878" d="M 43 33 H 88 V 383 H 43 Z M 123 33 H 168 V 383 H 123 Z M 203 33 H 248 V 383 H 203 Z M 283 33 H 328 V 383 H 283 Z"/>
 </g>
 <g mask="url(#ID1-pass-bars-0)">
 <g clip-path="url(#ID1-region-A)">
@@ -250,7 +250,7 @@
 <g mask="url(#ID1-vis-circle)">
 <g clip-path="url(#ID1-shape-circle)">
 <g mask="url(#ID1-mat-circle)">
-<circle fill="#cb4b3d" cx="177" cy="212" r="130"/>
+<circle fill="#C8302A" cx="177" cy="212" r="130"/>
 </g>
 <g mask="url(#ID1-pass-circle-1)">
 <g clip-path="url(#ID1-region-C)">
@@ -264,7 +264,7 @@
 <g mask="url(#ID1-vis-stripe)">
 <g clip-path="url(#ID1-shape-stripe)">
 <g mask="url(#ID1-mat-stripe)">
-<rect fill="#242b29" x="32" y="173" width="295" height="87"/>
+<rect fill="#1A1A18" x="32" y="173" width="295" height="87"/>
 </g>
 <g mask="url(#ID1-pass-stripe-1)">
 <g clip-path="url(#ID1-region-B)">
@@ -275,9 +275,9 @@
 </g>
 </g>
 </svg>
-<rect x="35.9" y="35.9" width="616.2" height="356.32" fill="none" stroke="#1f2422" stroke-width="3"/>
-<rect x="35.9" y="415.86" width="616.2" height="356.32" fill="none" stroke="#1f2422" stroke-width="3"/>
-<text x="34.4" y="812.39" fill="#1f2422" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="23.41" font-weight="500" letter-spacing="7.02" text-anchor="start" data-role="subtitle">BAUHAUS · DESSAU · 1926</text>
-<rect x="2" y="2" width="684" height="884" fill="none" stroke="#1f2422" stroke-width="4"/>
+<rect x="35.9" y="35.9" width="616.2" height="356.32" fill="none" stroke="#1A1A18" stroke-width="3"/>
+<rect x="35.9" y="415.86" width="616.2" height="356.32" fill="none" stroke="#1A1A18" stroke-width="3"/>
+<text x="34.4" y="812.39" fill="#1A1A18" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="23.41" font-weight="500" letter-spacing="7.02" text-anchor="start" data-role="subtitle">BAUHAUS · DESSAU · 1926</text>
+<rect x="2" y="2" width="684" height="884" fill="none" stroke="#1A1A18" stroke-width="4"/>
 </svg>
 </svg>

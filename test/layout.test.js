@@ -90,7 +90,13 @@ test('compose embeds scenes with cover scaling, own viewBox and clipping', () =>
 });
 
 test('compose keeps each scene\'s mask IDs isolated', () => {
-  const svg = PL.compose(PL.layout({frame: {layout: {type: 'stack', weights: [1, 1, 1]}}}), scenes(3));
+  const canvas = PL.layout({frame: {layout: {type: 'stack', weights: [1, 1, 1]}}});
+  const rendered = [];
+  const svg = PL.compose(canvas, index => {
+    rendered.push(index);
+    return PM.compile(demo.buildScene(index));
+  });
+  assert.deepStrictEqual(rendered, [0, 1, 2]);
   const ids = svg.match(/ id="[^"]+"/g);
   assert.strictEqual(new Set(ids).size, ids.length);
 });

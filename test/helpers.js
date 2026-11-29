@@ -6,14 +6,17 @@ const vm = require('node:vm');
 
 const ROOT = path.join(__dirname, '..');
 
-function loadPosterMask() {
+function loadFramework() {
   const ctx = {window: {}};
   vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'poster-framework.js'), 'utf8'), ctx);
-  return ctx.window.PosterMask;
+  return ctx.window;
 }
 
-function loadPosterLayout() {
-  const ctx = {window: {}};
+const loadPosterMask = () => loadFramework().PosterMask;
+const loadPosterColor = () => loadFramework().PosterColor;
+
+function loadPosterLayout(withColors = false) {
+  const ctx = {window: withColors ? {PosterColor: loadPosterColor()} : {}};
   vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'poster-layout.js'), 'utf8'), ctx);
   return ctx.window.PosterLayout;
 }
@@ -24,8 +27,8 @@ function loadDemo() {
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   const script = html.split('<script>')[1].split('</script>')[0];
   const dataOnly = script.split(/\/\* =+\n \* UI —/)[0];
-  const ctx = {structuredClone, document: null, PosterMask: loadPosterMask(), PosterLayout: loadPosterLayout()};
-  vm.runInNewContext(dataOnly + ';this.examples=examples;this.state=state;this.buildScene=buildScene;this.buildPoster=buildPoster;', ctx);
+  const ctx = {structuredClone, document: null, PosterColor: loadPosterColor(), PosterMask: loadPosterMask(), PosterLayout: loadPosterLayout(true)};
+  vm.runInNewContext(dataOnly + ';this.examples=examples;this.state=state;this.buildScene=buildScene;this.buildPoster=buildPoster;this.setPalette=value=>{selectedPalette=value};', ctx);
   return ctx;
 }
 
@@ -50,4 +53,4 @@ function matchSnapshot(assert, name, svg) {
   assert.strictEqual(pretty, fs.readFileSync(file, 'utf8'), `snapshot mismatch: ${name} (UPDATE=1 to accept)`);
 }
 
-module.exports = {loadPosterMask, loadPosterLayout, loadDemo, normalizeIds, matchSnapshot};
+module.exports = {loadPosterColor, loadPosterMask, loadPosterLayout, loadDemo, normalizeIds, matchSnapshot};

@@ -1,12 +1,15 @@
 /**
  * PosterLayout 0.4 — canvas / frame / layout composition for PosterMask scenes.
  *
- * Independent of poster-framework.js: this file never builds or compiles
+ * Works standalone with literal paints; palette references use PosterColor
+ * from poster-framework.js. Otherwise independent: this file never builds or compiles
  * scenes, and it contains NO randomness or examples. Every value
  * comes from the caller; the same canvas always yields the same poster.
  *
  *   layout(canvas)            -> resolved canvas (plain data: boxes in px)
- *   compose(resolved, svgs)   -> final SVG string
+ *   compose(resolved, scenes) -> final SVG string
+ *   scenes: array of SVG strings or (slotIndex) => SVG string
+ *   Each embedded scene root has a zero-based data-slot attribute.
  *
  * FILE LAYOUT (top to bottom)
  *   1. CANVASES    — canvas background types            (solid, splitH, splitV)
@@ -33,6 +36,7 @@
  * CANVAS (input of layout)
  * {
  *   width: 800, height: 1000,
+ *   palette: 'bauhaus' | {role: literalPaint}, // optional shared color selection
  *   background: {type: 'solid', color} | {type: 'splitH'|'splitV', colors: [a, b], at: .5},
  *   frame: {
  *     placement: {type: 'centered', margin: .1},
@@ -48,7 +52,7 @@
  *
  * RESOLVED CANVAS (output of layout, input of compose) — same nesting, in px
  * {
- *   width, height, background: '#hex' | [{x,y,width,height,fill}],
+ *   palette?, width, height, background: '#hex' | [{x,y,width,height,fill}],
  *   frame: {placement, x, y, width, height, background, border, sceneBorder,
  *     layout: {type,
  *       slots: [{x,y,width,height, align:'xMidYMid'}],
@@ -280,6 +284,7 @@
     const {color: ink, ...text} = {title: '', subtitle: '', caption: '', color: '#1f2422', ...words};
     const box = run(PLACEMENTS, 'placement', placement, {width, height});
     return {
+      ...(canvas.palette !== undefined ? {palette: canvas.palette} : {}),
       width, height, background: run(CANVASES, 'canvas', canvas.background || {type: 'solid'}, {width, height}),
       frame: {
         placement: placement.type, ...box, background: frame.background || null, border: frame.border || null,
@@ -292,7 +297,7 @@
   // Place one compiled scene SVG into a slot: the scene keeps its own viewBox
   // (local coordinates, top-left origin) and is uniformly scaled to COVER the
   // slot, then clipped to it. Nothing inside the scene is rewritten.
-  function embed(sceneSVG, slot) {
+  function embed(sceneSVG, slot, index) {
     const open = String(sceneSVG).match(/<svg\b[^>]*>/);
     if (!open) throw new Error('compose: scene is not an <svg> string');
     const viewBox = open[0].match(/viewBox="([^"]+)"/)?.[1];
@@ -300,37 +305,45 @@
     const inner = sceneSVG.slice(open.index + open[0].length, sceneSVG.lastIndexOf('</svg>'));
     return tag('svg', {
       x: slot.x, y: slot.y, width: slot.width, height: slot.height, viewBox,
-      preserveAspectRatio: `${slot.align || 'xMidYMid'} slice`, overflow: 'hidden', 'data-slot': slot.index,
+      preserveAspectRatio: `${slot.align || 'xMidYMid'} slice`, overflow: 'hidden', 'data-slot': index,
     }, inner);
   }
 
   // Border stroke drawn fully INSIDE a box, so it never spills onto neighbours.
-  function inset(box, {color, width}) {
+  function inset(box, {color, width}, paint) {
     return tag('rect', {x: box.x + width / 2, y: box.y + width / 2, width: box.width - width, height: box.height - width,
-      fill: 'none', stroke: color, 'stroke-width': width});
+      fill: 'none', stroke: paint(color), 'stroke-width': width});
   }
 
-  function textSVG(t) {
+  function textSVG(t, paint) {
     return tag('text', {
-      x: t.x, y: t.y, fill: t.fill, 'font-family': FONT, 'font-size': t.fontSize, 'font-weight': t.fontWeight,
+      x: t.x, y: t.y, fill: paint(t.fill), 'font-family': FONT, 'font-size': t.fontSize, 'font-weight': t.fontWeight,
       'letter-spacing': t.letterSpacing, 'text-anchor': t.anchor, 'data-role': t.role,
     }, esc(t.text));
   }
 
   function compose(canvas, scenes, label = 'Poster') {
+    const paint = value => {
+      if (root.PosterColor) return root.PosterColor.resolve(value, canvas.palette);
+      if (typeof value !== 'string' || !value.startsWith('$')) return value;
+      throw new Error('Palette references require poster-framework.js');
+    };
     const {frame} = canvas;
     const {slots, text} = frame.layout;
-    if (!Array.isArray(scenes) || scenes.length < slots.length) throw new Error(`compose: layout needs ${slots.length} scene(s), got ${scenes?.length || 0}`);
+    const isSceneFactory = typeof scenes === 'function';
+    if (!isSceneFactory && (!Array.isArray(scenes) || scenes.length < slots.length))
+      throw new Error(`compose: layout needs ${slots.length} scene(s), got ${scenes?.length || 0}`);
+    const sceneAt = isSceneFactory ? scenes : index => scenes[index];
     const {width: W, height: H} = canvas;
     const bg = Array.isArray(canvas.background)
-      ? canvas.background.map(b => tag('rect', {x: b.x, y: b.y, width: b.width, height: b.height, fill: b.fill})).join('')
-      : tag('rect', {x: 0, y: 0, width: W, height: H, fill: canvas.background});
+      ? canvas.background.map(b => tag('rect', {x: b.x, y: b.y, width: b.width, height: b.height, fill: paint(b.fill)})).join('')
+      : tag('rect', {x: 0, y: 0, width: W, height: H, fill: paint(canvas.background)});
 
-    let body = frame.background ? tag('rect', {x: 0, y: 0, width: frame.width, height: frame.height, fill: frame.background}) : '';
-    body += slots.map((s, i) => embed(scenes[i], {...s, index: i})).join('');
-    if (frame.sceneBorder) body += slots.map(s => inset(s, frame.sceneBorder)).join('');
-    body += text.map(textSVG).join('');
-    if (frame.border) body += inset({x: 0, y: 0, width: frame.width, height: frame.height}, frame.border);
+    let body = frame.background ? tag('rect', {x: 0, y: 0, width: frame.width, height: frame.height, fill: paint(frame.background)}) : '';
+    body += slots.map((s, i) => embed(sceneAt(i), s, i)).join('');
+    if (frame.sceneBorder) body += slots.map(s => inset(s, frame.sceneBorder, paint)).join('');
+    body += text.map(t => textSVG(t, paint)).join('');
+    if (frame.border) body += inset({x: 0, y: 0, width: frame.width, height: frame.height}, frame.border, paint);
     // The frame is its own viewport so its contents clip to its bounds.
     const frameSVG = tag('svg', {x: frame.x, y: frame.y, width: frame.width, height: frame.height, overflow: 'hidden', 'data-frame': frame.placement}, body);
 

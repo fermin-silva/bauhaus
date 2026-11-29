@@ -20,7 +20,7 @@ Build a small, dependency-free, declarative **SVG poster compositor** for geomet
 
 | File | Responsibility | Agent edit guidance |
 | --- | --- | --- |
-| `poster-framework.js` | Public `PosterMask` API; scene validation; geometry markup; mask/clip/pattern compilation; knockout propagation; SVG export | Change for **reusable semantics** or fixes that affect all posters. Never insert examples here. |
+| `poster-framework.js` | Public `PosterMask` and `PosterColor` APIs; scene validation; geometry markup; mask/clip/pattern compilation; knockout propagation; SVG export | Change for **reusable semantics** or fixes that affect all posters. Never insert examples here. |
 | `index.html` | Six scenes, their styles, 3×3 interaction controls, preview guides, z-order controls, export buttons | Change for **demo composition, UX, and examples**. Avoid duplicating rendering logic here. |
 | `README.md` | This contract, developer orientation, and regression checklist | Keep updated with any new API or semantics. |
 
@@ -46,7 +46,7 @@ PosterMask.compile(scene)                 // -> complete standalone SVG XML stri
 PosterMask.render(scene, mountElement)    // -> generated <svg> element; replaces mount.innerHTML
 PosterMask.download(scene, 'poster.svg')  // browser-side download
 PosterMask.validate(scene)                // -> normalized OBJECT ARRAY, not true/false
-PosterMask.version                        // '1.1.0'
+PosterMask.version                        // '1.2.0'
 
 // Builders: registry defaults merged under your props
 PosterMask.shape('circle', {cx: 100, cy: 100, r: 80, fill: '#c00'})
@@ -64,9 +64,44 @@ PosterMask.defineEffect('x', {stage: 'visibility'|'material'|'decoration', visib
 PosterMask.svg.{tag, num, esc}            // markup helpers for custom definitions
 ```
 
-`poster-framework.js` is laid out top to bottom as **SHAPES → PATTERNS → EFFECTS (cutout algorithms) → CORE**. Add built-ins by adding an entry to the relevant table; the core below should rarely change. See the comment above each table for the hook contract.
+`poster-framework.js` is laid out top to bottom as **COLORS → SHAPES → PATTERNS → EFFECTS (cutout algorithms) → CORE**. Add built-ins by adding an entry to the relevant table; the core below should rarely change. See the comment above each table for the hook contract.
 
 A `compile()` call generates unique definition IDs for that SVG instance. Do **not** compare SVG output byte-for-byte across independent compilations unless IDs are normalized.
+
+### Shared palettes — `PosterColor`
+
+`poster-framework.js` also exposes `window.PosterColor`. It owns reusable color presets and resolves `$role` references before rendering. The seven roles are `paper`, `ink`, `primary`, `secondary`, `tertiary`, `accent`, and `accent2`. Literal SVG paints still work without a palette.
+
+```js
+PosterColor.roles                       // ordered role names (also the swatch order)
+PosterColor.palettes                    // {name: {label, colors}}
+PosterColor.resolve('$primary', 'bauhaus') // '#C8302A'
+PosterColor.resolve('$custom', {custom: '#123456'}) // '#123456'
+PosterColor.resolve('none', 'bauhaus')    // 'none' (literals pass through)
+
+const palette = 'leCorbusier';
+const canvas = PosterLayout.layout({
+  palette,
+  background: {type: 'solid', color: '$paper'},
+  frame: {layout: {type: 'editorial', text: {title: 'FORM', color: '$ink'}}},
+});
+const scene = {
+  palette,
+  background: '$paper',
+  objects: [{id: 'disc', type: 'circle', cx: 160, cy: 180, r: 125, fill: '$primary'}],
+};
+const svg = PosterLayout.compose(canvas, () => PosterMask.compile(scene));
+```
+
+`PosterColor.resolve(color, palette)` is a pure lookup returning one paint value, with no schema traversal or mutation. The palette argument accepts a preset name or custom `{role: literalPaint}` map; custom maps can define their own roles. Unknown roles throw a clear error, and role aliases are not supported. Literal paints and `null` pass through unchanged.
+
+Renderers call it internally when writing SVG paints: `PosterMask` uses `scene.palette` for shape fills/strokes, background shapes, patterns and effects; `PosterLayout.compose` uses `canvas.palette` for canvas/frame backgrounds, text and borders. `layout` carries the palette through to composition. No caller SVG hooks or data preprocessing are needed. Words, IDs and paths are never inspected. Exported SVGs contain concrete paints and have no palette CSS dependency.
+
+`PosterLayout` works standalone with literal paints; load `poster-framework.js` as well to use `$role` references. Custom scene effect hooks can use `ctx.color(value)` to resolve a paint against the scene palette. `validate` normalizes scene structure and leaves color values intact; paints are resolved at rendering time.
+
+Built-ins: `bauhaus`, `leCorbusier`, `frankLloydWright`, `eames`, `warm`, `neutral`, `coastal`, `botanical`. The three designer presets use the seven listed colors from Hue Atlas: [Bauhaus](https://hueatlas.com/color-palettes/bauhaus-color-palette/), [Le Corbusier](https://hueatlas.com/color-palettes/le-corbusier-color-palette/), [Frank Lloyd Wright](https://hueatlas.com/color-palettes/frank-lloyd-wright-color-palette/). Role assignments are framework choices; Eames uses the seven colors supplied by the user; the remaining presets are original combinations.
+
+The demo has one palette selector above the gallery, with seven named swatches beside it. Changing it recolors all six previews, object markers, and subsequent exports without resetting effects, spacing, stack order, or frame choices. Per-poster Reset retains the shared palette.
 
 ### Scene schema (current implemented contract)
 
@@ -126,20 +161,20 @@ Pattern types: `dots`, `grid`, `stripes`, `horizontal`, `checker`, `rings`. Patt
 
 Full parameter reference with JSON samples: [config.md](config.md).
 
-`window.PosterLayout` is independent of `PosterMask`: it never builds or compiles scenes. Like the scene framework, it is **deterministic and contains no randomness or examples**: every value comes from the caller.
+`window.PosterLayout` is independent of `PosterMask` (palette references use the separate `PosterColor` API): it never builds or compiles scenes. Like the scene framework, it is **deterministic and contains no randomness or examples**: every value comes from the caller.
 
 - **`layout(canvas)`** resolves a canvas into plain data. The config nests the way the poster does: the **canvas** (size, background) contains exactly one **frame** (placement, background, border, scene border), which contains its **layout** (type and params), which contains its **text** (`{title, subtitle, caption, color}`). The result has the same nesting with px boxes: scene `slots` and positioned `text` in frame-local coordinates. See the CANVAS block at the top of `poster-layout.js`.
-- **`compose(resolvedCanvas, sceneSVGs, label)`** takes compiled scene strings (from `PosterMask.compile`) and returns the final SVG. Each scene becomes a nested `<svg>` with its own `viewBox` and `preserveAspectRatio="… slice"`, so it is scaled to cover its slot without distortion and clipped to the slot. The frame clips its own contents. Scene IDs, masks and patterns stay isolated inside each scene.
+- **`compose(resolvedCanvas, scenes, label)`** accepts an array of compiled SVG strings or a function called once per slot with its zero-based index. Return a fresh compilation for each slot to keep SVG IDs unique. Each scene becomes a clipped nested `<svg>` scaled to cover its slot. Its root exposes `data-slot` with the zero-based index, which preview controls can use to attach overlays.
 
 Registries (`{label, defaults, build(params, ctx)}`): `canvases` (solid, splitH, splitV), `placements` (fullBleed, centered, asymmetric, offset), `layouts` (single, editorial, stack, grid, minimal). Add entries with `defineCanvas/definePlacement/defineLayout`; custom layouts can use `PosterLayout.kit.{slot, title, subtitle, fitSize}`. Slots are plain boxes; scenes are always opaque. Only the frame can be transparent (`background: null`). Only one frame per canvas is supported.
 
-In `index.html`, each example spells out its full poster as plain data: `canvas` (with `frame` → `layout` → `text` nested inside) and `scene`; `buildPoster(i)` runs `layout` → compiles the scene once per slot → `compose`. Full-poster snapshots live in `test/snapshots/posters/`.
+In `index.html`, each example spells out its full poster as plain data. `buildPoster(i)` resolves the canvas and passes a scene compiler callback to `compose`. Full-poster snapshots live in `test/snapshots/posters/`.
 
 ## Compilation pipeline — source map
 
 Read the functions in `poster-framework.js` in this order:
 
-1. `geometry(item, overrideFill)`: emits one SVG primitive. All object geometries pass through here.
+1. `geometry(item, fill)` inside `compile` emits one SVG primitive and resolves fill and stroke against the scene palette.
 2. `patternSVG(id, pattern, color)`: emits transparent `<pattern>` definitions; do **not** add an implicit background rectangle.
 3. `normalize(scene)`: validates object IDs, shape types, referenced regions/patterns, and filters `ignore` effects. Returns a **new array of objects**.
 4. `compile(scene)`: generates isolated IDs; reusable region and original-shape `clipPath`s; per-object visibility masks; base/material masks; pattern definitions; global lower-object knockout masks; then background and completed object groups.

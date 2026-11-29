@@ -1,10 +1,18 @@
 /**
- * PosterMask 1.1 — dependency-free declarative SVG scene compiler.
+ * PosterMask 1.2 — dependency-free declarative SVG scene compiler.
  *
  * This file contains NO poster examples, UI, or sample data.
  * It can be used from any plain browser page via <script src="poster-framework.js">.
  *
+ * PUBLIC COLOR API: window.PosterColor (in this same file)
+ *   roles / palettes                    -> seven role names / reusable palette presets
+ *   resolve(color, palette)              -> literal SVG paint; no mutation or traversal
+ * Palette: preset name or a custom {role: SVG paint} map. References use "$role".
+ * Scene rendering uses scene.palette; poster composition uses canvas.palette.
+ * Literal paints pass through unchanged, including null and SVG paint keywords.
+ *
  * FILE LAYOUT (top to bottom)
+ *   0. COLORS    — shared palette presets and explicit color-role resolution
  *   1. SHAPES    — named geometry renderers   (rect, circle, ellipse, polygon, path, text)
  *   2. PATTERNS  — named transparent tiles    (dots, grid, stripes, horizontal, checker, rings)
  *   3. EFFECTS   — named cutout algorithms    (ignore, cutout, inside, pattern, fill, outline)
@@ -59,6 +67,36 @@
  */
 (function (root) {
   'use strict';
+
+  // Shared color API. Resolve one paint value; renderers call it at output time.
+  const COLOR_ROLES = Object.freeze(['paper', 'ink', 'primary', 'secondary', 'tertiary', 'accent', 'accent2']);
+  const palette = (label, values) => Object.freeze({label,
+    colors: Object.freeze(Object.fromEntries(COLOR_ROLES.map((role, i) => [role, values[i]])))});
+  const PALETTES = Object.freeze({
+    bauhaus: palette('Bauhaus', ['#F5F2E8', '#1A1A18', '#C8302A', '#1E3878', '#E8C018', '#C89620', '#8A8680']),
+    leCorbusier: palette('Le Corbusier', ['#F2EDE4', '#2C4A8C', '#A06830', '#6A7840', '#C8902A', '#96928A', '#C8BFB0']),
+    frankLloydWright: palette('Frank Lloyd Wright', ['#FAEBD7', '#A0522D', '#824E4A', '#4682B4', '#CDA885', '#808000', '#808080']),
+    eames: palette('Eames', ['#E0D5C0', '#7A5230', '#D4612A', '#78B0A8', '#D4BE20', '#A8AAAC', '#B5A898']),
+    warm: palette('Warm', ['#F6EBDD', '#352820', '#BA4935', '#925237', '#E1A63B', '#CC7555', '#D5B894']),
+    neutral: palette('Neutral', ['#F2F0E9', '#292B29', '#686B64', '#8E9188', '#B9AC96', '#A48770', '#D4CEC1']),
+    coastal: palette('Coastal', ['#EEF3EF', '#193B47', '#287D8E', '#355C87', '#E7BC65', '#C56E53', '#AAC6C0']),
+    botanical: palette('Botanical', ['#F2EEDD', '#25382D', '#52734D', '#326C68', '#C9AC53', '#B56847', '#B8C2A0']),
+  });
+
+  function resolveColor(value, selection) {
+    if (typeof value !== 'string' || !value.startsWith('$')) return value;
+    const colors = typeof selection === 'string' ? PALETTES[selection]?.colors : selection;
+    if (typeof selection === 'string' && !colors) throw new Error(`Unknown palette: ${selection}`);
+    const role = value.slice(1);
+    if (!colors || !Object.prototype.hasOwnProperty.call(colors, role))
+      throw new Error(`Unknown color role: ${value}`);
+    const color = colors[role];
+    if (typeof color !== 'string' || !color || color.startsWith('$'))
+      throw new Error(`Color role ${value} must be a literal SVG paint`);
+    return color;
+  }
+
+  root.PosterColor = Object.freeze({roles: COLOR_ROLES, palettes: PALETTES, resolve: resolveColor});
 
   /* ======================================================================
    * 1. SHAPES
@@ -142,7 +180,8 @@
    *                  knockout:'below' propagate to lower objects.
    *   'decoration' — decorate(ctx) -> markup drawn on top, clipped to shape.
    * Optional validate(effect, scene) throws on bad parameters.
-   * ctx: {object, effect, region, scene, clip, rect, geometry, defId(kind,key)}
+   * ctx: {object, effect, region, scene, clip, rect, geometry, color, defId(kind,key)}
+   * color(value) resolves one paint against scene.palette for custom hooks.
    * ==================================================================== */
   const EFFECTS = {
     ignore: {label: 'Ignore', stage: 'none'},
@@ -158,7 +197,7 @@
       label: 'Pattern', stage: 'material', knockout: true, defaults: {pattern: 'dots', knockout: 'none'},
       validate: (e, scene) => { if (!scene.patterns?.[e.pattern]) throw new Error(`Unknown pattern: ${e.pattern}`); },
       paint: c => `url(#${c.defId('pattern', c.effect.pattern)})`,
-      defs: c => patternSVG(c.defId('pattern', c.effect.pattern), c.scene.patterns[c.effect.pattern], c.effect.color || c.object.fill || '#111'),
+      defs: c => patternSVG(c.defId('pattern', c.effect.pattern), c.scene.patterns[c.effect.pattern], c.color(c.effect.color || c.object.fill || '#111')),
     },
     fill: {
       label: 'Recolor', stage: 'material', defaults: {color: '#f4db83'},
@@ -180,15 +219,6 @@
   const num = (v, fallback = 0) => Number.isFinite(Number(v)) ? Number(v) : fallback;
   const attr = (k, v) => v == null ? '' : ` ${k}="${esc(v)}"`;
   const tag = (name, attrs = {}, inner = null) => '<' + name + Object.entries(attrs).map(([k, v]) => attr(k, v)).join('') + (inner === null ? '/>' : '>' + inner + '</' + name + '>');
-
-  function geometry(item, overrideFill) {
-    const common = {fill: overrideFill == null ? (item.fill || 'none') : overrideFill};
-    if (item.opacity != null) common.opacity = item.opacity;
-    if (item.stroke != null) common.stroke = item.stroke;
-    if (item.strokeWidth != null) common['stroke-width'] = item.strokeWidth;
-    const shape = SHAPES[item.type];
-    return shape ? shape.render(item, common) : undefined;
-  }
 
   function patternSVG(id, p, color) {
     const def = PATTERNS[p.type];
@@ -219,6 +249,14 @@
 
   function compile(scene) {
     const objects = normalize(scene);
+    const color = value => resolveColor(value, scene.palette);
+    function geometry(item, fill) {
+      const common = {fill: color(fill ?? (item.fill || 'none'))};
+      if (item.opacity != null) common.opacity = item.opacity;
+      if (item.stroke != null) common.stroke = color(item.stroke);
+      if (item.strokeWidth != null) common['stroke-width'] = item.strokeWidth;
+      return SHAPES[item.type]?.render(item, common);
+    }
     const w = num(scene.width, 360), h = num(scene.height, 440);
     const prefix = uid();
     const regions = scene.regions || {};
@@ -232,11 +270,11 @@
     const knockoutId = o => `${prefix}-knock-${o.id}`;
     const clip = (id, inner) => tag('g', {'clip-path': `url(#${id})`}, inner);
     const mask = (id, inner) => tag('g', {mask: `url(#${id})`}, inner);
-    const rect = fill => tag('rect', {x: 0, y: 0, width: w, height: h, fill});
+    const rect = fill => tag('rect', {x: 0, y: 0, width: w, height: h, fill: color(fill)});
     const maskDef = (id, body) => tag('mask', {id, maskUnits: 'userSpaceOnUse', maskContentUnits: 'userSpaceOnUse', x: 0, y: 0, width: w, height: h}, body);
     const stage = s => o => o.effects.filter(e => EFFECTS[e.mode].stage === s);
     const ctx = (o, e) => ({
-      object: o, effect: e, region: regId(e.region), scene, clip, rect, geometry,
+      object: o, effect: e, region: regId(e.region), scene, clip, rect, geometry, color,
       defId: (kind, key) => `${prefix}-${kind}-${o.id}-${key}-${e.index}`,
     });
 
@@ -355,7 +393,7 @@
   };
 
   root.PosterMask = Object.freeze({
-    compile, render, download, validate: normalize, version: '1.1.0',
+    compile, render, download, validate: normalize, version: '1.2.0',
     shape, pattern, effect,
     shapes: SHAPES, patterns: PATTERNS, effects: EFFECTS,
     list: () => ({shapes: Object.keys(SHAPES), patterns: Object.keys(PATTERNS), effects: Object.keys(EFFECTS)}),

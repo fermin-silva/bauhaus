@@ -10,16 +10,58 @@ canvas            width, height, background
       └─ slots → scenes   (one compiled scene per slot)
 ```
 
-Two libraries read these settings, and neither one knows about the other:
+Two renderers read these settings; both use the shared `PosterColor` API for palette references:
 
 | Part | Read by | Entry point |
 |---|---|---|
-| canvas, with frame, layout and text inside | `poster-layout.js` | `PosterLayout.layout(canvas)` then `PosterLayout.compose(resolved, sceneSVGs)` |
+| canvas, with frame, layout and text inside | `poster-layout.js` | `PosterLayout.layout(canvas)` then `PosterLayout.compose(resolved, scenes)` |
 | scene | `poster-framework.js` | `PosterMask.compile(scene)` returns an SVG string |
 
-There is no separate "poster" object. A poster is a canvas plus the scenes placed into its slots.
+A poster is a canvas plus the scenes placed into its slots. Set the same `palette` on the canvas and each scene to share colors.
 
 Every value comes from the caller, and nothing is random, so the same config always produces the same poster. Any parameter you leave out falls back to its registry entry's `defaults` (shown as *default* below). `PosterLayout.layout()` with no argument returns an 800×1000 solid canvas holding one full-bleed scene.
+
+---
+
+## Shared color configuration
+
+`PosterColor` is included in `poster-framework.js`. Every documented paint field accepts a literal SVG paint or a `$role` reference. Choose one shared palette for the whole poster or gallery:
+
+```js
+const palette = 'frankLloydWright';
+const canvas = {
+  palette,
+  background: {type: 'splitH', colors: ['$paper', '$accent2']},
+  frame: {background: null, border: {color: '$ink', width: 4},
+    layout: {type: 'editorial', text: {title: 'FORM', color: '$ink'}}},
+};
+const scene = {
+  palette,
+  background: '$paper',
+  objects: [{id: 'disc', type: 'circle', cx: 160, cy: 180, r: 125, fill: '$primary'}],
+};
+// PosterLayout.layout(canvas); PosterMask.compile(scene);
+```
+
+| Role | Intended use |
+|---|---|
+| `paper` | Background surfaces and light outlines |
+| `ink` | Text, borders, dark shapes |
+| `primary` | Dominant graphic color |
+| `secondary` | Second graphic color |
+| `tertiary` | Third graphic color |
+| `accent` | Recolor effects and small details |
+| `accent2` | Alternate surfaces and additional details |
+
+`PosterColor.palettes` contains `bauhaus`, `leCorbusier`, `frankLloydWright`, `eames`, `warm`, `neutral`, `coastal`, and `botanical`, each with `{label, colors}`. `PosterColor.roles` gives the display order. The designer colors come from Hue Atlas ([Bauhaus](https://hueatlas.com/color-palettes/bauhaus-color-palette/), [Le Corbusier](https://hueatlas.com/color-palettes/le-corbusier-color-palette/), [Frank Lloyd Wright](https://hueatlas.com/color-palettes/frank-lloyd-wright-color-palette/)); their assignment to roles is specific to this framework. Eames uses the seven colors supplied by the user; the remaining combinations are original presets.
+
+`PosterColor.resolve(color, palette)` returns a single literal paint, e.g. `PosterColor.resolve('$primary', 'bauhaus')` returns `'#C8302A'`. Pass a preset name or custom `{role: literalPaint}` map; custom maps can use additional role names. Literal colors, SVG paint keywords, and `null` pass through unchanged. Missing roles throw a clear error. Role values must be literal SVG paints, not aliases.
+
+Set `scene.palette` for `PosterMask` and `canvas.palette` for `PosterLayout`. The renderers resolve color attributes internally when producing SVG; callers do not preprocess scene/canvas objects or hook into SVG code. `layout` preserves the palette for `compose`. No input data is mutated, and text content, IDs and geometry are not inspected. `validate` normalizes scene structure without replacing paints. Colors omitted from a configuration keep the existing registry defaults. Exported SVGs use concrete colors.
+
+`PosterLayout` supports literal paints on its own; palette references require loading `poster-framework.js`, which provides `PosterColor`.
+
+In the demo, the top selector controls all posters and their exports, with the seven swatches beside it. Palette changes preserve each poster's current controls; Reset applies only to that poster.
 
 ---
 
@@ -243,5 +285,5 @@ Each example is plain data that combines the parts above, plus a `rules` table t
   - pattern spacing
   - object order
   - mask guides
-- When a type dropdown changes to the example's own type, the example's params come back. Any other type sends just `{type}`, and the library fills in that type's defaults. A layout switch keeps the example's `text`.
-- `buildPoster(i)` runs `layout(canvas)`, compiles the scene once per slot, then calls `compose`.
+- Each type dropdown restores the example's settings when you return to its original type. For other types the framework supplies defaults, and the demo chooses `$paper` and `$accent2` for canvas colors. A layout switch keeps the example's `text`.
+- `buildPoster(i)` calls `layout(canvas)` and gives `compose` a callback that compiles a fresh scene for each slot.

@@ -40,7 +40,7 @@
 <rect x="0" y="0" width="360" height="450" fill="white"/>
 </mask>
 <pattern id="ID0-pattern-circle-dots-0" patternUnits="userSpaceOnUse" width="18" height="18">
-<circle cx="9" cy="9" r="3.96" fill="#c84638"/>
+<circle cx="9" cy="9" r="3.96" fill="#C8302A"/>
 </pattern>
 <mask id="ID0-vis-block" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="360" height="450">
 <rect x="0" y="0" width="360" height="450" fill="black"/>
@@ -58,7 +58,7 @@
 <rect x="0" y="0" width="360" height="450" fill="white"/>
 </mask>
 <pattern id="ID0-pattern-block-grid-0" patternUnits="userSpaceOnUse" width="18" height="18">
-<path d="M 0 0 H 18 M 0 0 V 18" stroke="#275a85" stroke-width="2.5" fill="none"/>
+<path d="M 0 0 H 18 M 0 0 V 18" stroke="#1E3878" stroke-width="2.5" fill="none"/>
 </pattern>
 <mask id="ID0-vis-diagonal" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="360" height="450">
 <rect x="0" y="0" width="360" height="450" fill="black"/>
@@ -77,16 +77,16 @@
 <rect x="0" y="0" width="360" height="450" fill="white"/>
 </mask>
 <pattern id="ID0-pattern-diagonal-stripes-1" patternUnits="userSpaceOnUse" width="18" height="18">
-<path d="M -18 18 L 18 -18 M 0 36 L 36 0" stroke="#222c29" stroke-width="4.25" fill="none"/>
+<path d="M -18 18 L 18 -18 M 0 36 L 36 0" stroke="#1A1A18" stroke-width="4.25" fill="none"/>
 </pattern>
 </defs>
-<rect fill="#f0e5ca" x="0" y="0" width="360" height="230"/>
-<rect fill="#dab984" x="0" y="230" width="360" height="220"/>
+<rect fill="#F5F2E8" x="0" y="0" width="360" height="230"/>
+<rect fill="#8A8680" x="0" y="230" width="360" height="220"/>
 <g data-object="circle">
 <g mask="url(#ID0-vis-circle)">
 <g clip-path="url(#ID0-shape-circle)">
 <g mask="url(#ID0-mat-circle)">
-<circle fill="#c84638" cx="132" cy="207" r="123"/>
+<circle fill="#C8302A" cx="132" cy="207" r="123"/>
 </g>
 <g mask="url(#ID0-pass-circle-0)">
 <g clip-path="url(#ID0-region-A)">
@@ -100,7 +100,7 @@
 <g mask="url(#ID0-vis-block)">
 <g clip-path="url(#ID0-shape-block)">
 <g mask="url(#ID0-mat-block)">
-<rect fill="#275a85" x="130" y="66" width="171" height="290"/>
+<rect fill="#1E3878" x="130" y="66" width="171" height="290"/>
 </g>
 <g mask="url(#ID0-pass-block-0)">
 <g clip-path="url(#ID0-region-B)">
@@ -114,7 +114,7 @@
 <g mask="url(#ID0-vis-diagonal)">
 <g clip-path="url(#ID0-shape-diagonal)">
 <g mask="url(#ID0-mat-diagonal)">
-<path fill="#222c29" d="M -30 325 L 315 20 L 366 80 L 26 388 Z"/>
+<path fill="#1A1A18" d="M -30 325 L 315 20 L 366 80 L 26 388 Z"/>
 </g>
 <g mask="url(#ID0-pass-diagonal-1)">
 <g clip-path="url(#ID0-region-B)">
@@ -162,7 +162,7 @@
 <rect x="0" y="0" width="360" height="450" fill="white"/>
 </mask>
 <pattern id="ID1-pattern-sun-rings-0" patternUnits="userSpaceOnUse" width="18" height="18">
-<circle cx="9" cy="9" r="6.3" fill="none" stroke="#d7533d" stroke-width="2.5"/>
+<circle cx="9" cy="9" r="6.3" fill="none" stroke="#C8302A" stroke-width="2.5"/>
 </pattern>
 <mask id="ID1-vis-orbit" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="360" height="450">
 <rect x="0" y="0" width="360" height="450" fill="black"/>
@@ -180,7 +180,7 @@
 <rect x="0" y="0" width="360" height="450" fill="white"/>
 </mask>
 <pattern id="ID1-pattern-orbit-dots-1" patternUnits="userSpaceOnUse" width="18" height="18">
-<circle cx="9" cy="9" r="3.96" fill="#245576"/>
+<circle cx="9" cy="9" r="3.96" fill="#1E3878"/>
 </pattern>
 <mask id="ID1-vis-stripe" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="360" height="450">
 <rect x="0" y="0" width="360" height="450" fill="black"/>
@@ -199,15 +199,15 @@
 <rect x="0" y="0" width="360" height="450" fill="white"/>
 </mask>
 <pattern id="ID1-pattern-stripe-stripes-0" patternUnits="userSpaceOnUse" width="18" height="18">
-<path d="M -18 18 L 18 -18 M 0 36 L 36 0" stroke="#d9a13c" stroke-width="4.25" fill="none"/>
+<path d="M -18 18 L 18 -18 M 0 36 L 36 0" stroke="#E8C018" stroke-width="4.25" fill="none"/>
 </pattern>
 </defs>
-<rect x="0" y="0" width="360" height="450" fill="#ede0be"/>
+<rect x="0" y="0" width="360" height="450" fill="#F5F2E8"/>
 <g data-object="sun">
 <g mask="url(#ID1-vis-sun)">
 <g clip-path="url(#ID1-shape-sun)">
 <g mask="url(#ID1-mat-sun)">
-<circle fill="#d7533d" cx="169" cy="190" r="143"/>
+<circle fill="#C8302A" cx="169" cy="190" r="143"/>
 </g>
 <g mask="url(#ID1-pass-sun-0)">
 <g clip-path="url(#ID1-region-A)">
@@ -221,7 +221,7 @@
 <g mask="url(#ID1-vis-orbit)">
 <g clip-path="url(#ID1-shape-orbit)">
 <g mask="url(#ID1-mat-orbit)">
-<ellipse fill="#245576" cx="173" cy="242" rx="135" ry="86"/>
+<ellipse fill="#1E3878" cx="173" cy="242" rx="135" ry="86"/>
 </g>
 <g mask="url(#ID1-pass-orbit-1)">
 <g clip-path="url(#ID1-region-B)">
@@ -235,7 +235,7 @@
 <g mask="url(#ID1-vis-stripe)">
 <g clip-path="url(#ID1-shape-stripe)">
 <g mask="url(#ID1-mat-stripe)">
-<path fill="#d9a13c" d="M 0 41 L 340 6 L 358 69 L 18 105 Z"/>
+<path fill="#E8C018" d="M 0 41 L 340 6 L 358 69 L 18 105 Z"/>
 </g>
 <g mask="url(#ID1-pass-stripe-0)">
 <g clip-path="url(#ID1-region-B)">
