@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000" role="img" aria-label="Poster" preserveAspectRatio="xMidYMid meet">
 <rect x="0" y="0" width="496" height="1000" fill="#f2e8cf"/>
 <rect x="496" y="0" width="304" height="1000" fill="#c84638"/>
-<svg x="80" y="80" width="640" height="840" overflow="hidden" data-frame="centered">
+<svg x="80" y="80" width="640" height="840" overflow="hidden">
 <rect x="0" y="0" width="640" height="840" fill="#f4ead7"/>
 <svg x="0" y="0" width="320" height="420" viewBox="0 0 360 450" preserveAspectRatio="xMidYMid slice" overflow="hidden" data-slot="0">
 <defs>

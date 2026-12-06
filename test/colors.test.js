@@ -43,9 +43,9 @@ test('scene rendering resolves paints at output without touching scene data or w
 });
 
 test('composition resolves canvas, frame, text and border paints without mutating layout data', () => {
-  const canvas = {palette: 'bauhaus', background: {type: 'splitV', colors: ['$paper', '$accent2']}, frame: {
+  const canvas = {palette: 'bauhaus', background: {type: 'split-v', colors: ['$paper', '$accent2']}, frame: {
     background: '$tertiary', border: {color: '$ink', width: 3}, sceneBorder: {color: '$secondary', width: 2},
-    layout: {type: 'editorial', text: {title: '$primary', color: '$primary'}},
+    layout: {type: 'cells', padding: .07, text: {title: '$primary', color: '$primary'}},
   }};
   const before = JSON.stringify(canvas), resolved = PL.layout(canvas), layoutBefore = JSON.stringify(resolved);
   const svg = PL.compose(resolved, [PM.compile({objects: [], background: 'none'})]);
@@ -70,20 +70,20 @@ test('standalone PosterLayout supports literal paints and explains missing palet
 test('every preset recolors all demo exports and preserves geometry and current controls', () => {
   const demo = loadDemo();
   const geometry = svg => normalizeIds(svg).replace(/#[0-9a-f]{6}/gi, '#COLOR');
-  const base = demo.examples.map((_, i) => geometry(demo.buildPoster(i)));
-  demo.state[0].knockout = true;
-  demo.state[1].spacing = 29;
-  const stateBefore = JSON.stringify(demo.state);
+  const base = demo.posters.map(p => geometry(p.svg));
+  demo.posters[0].set('scene.knockout', true);
+  demo.posters[1].set('scene.spacing', 29);
+  const specsBefore = JSON.stringify(demo.posters.map(p => p.spec));
   for (const [name, preset] of Object.entries(PC.palettes)) {
     assert.equal(Object.keys(preset.colors).length, 7);
-    demo.setPalette(name);
-    demo.examples.forEach((_, i) => {
-      const svg = demo.buildPoster(i);
+    demo.posters.forEach((p, i) => {
+      const svg = p.set('palette', name).svg;
       assert.doesNotMatch(svg, /\$(?:paper|ink|primary|secondary|tertiary|accent2?)/);
       assert.ok(svg.includes(preset.colors.primary), `${name} poster ${i} uses primary`);
       assert.ok(svg.includes(preset.colors.paper), `${name} poster ${i} uses paper`);
       if (i > 1) assert.equal(geometry(svg), base[i]);
     });
   }
-  assert.equal(JSON.stringify(demo.state), stateBefore);
+  assert.equal(JSON.stringify(demo.posters.map(p => ({...p.spec, palette: undefined}))),
+    JSON.stringify(JSON.parse(specsBefore).map(s => ({...s, palette: undefined}))));
 });

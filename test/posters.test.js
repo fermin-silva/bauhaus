@@ -12,13 +12,11 @@ demo.examples.forEach((p, i) => {
   const slug = `${i + 1}-${p.name.toLowerCase().replace(/[^a-z]+/g, '-')}`;
   for (const knockout of [false, true]) {
     test(`snapshot: ${p.name}${knockout ? ' (knockout)' : ''}`, () => {
-      demo.state[i].knockout = knockout;
-      matchSnapshot(assert, slug + (knockout ? '-knockout' : ''), PM.compile(demo.buildScene(i)));
-      demo.state[i].knockout = false;
+      matchSnapshot(assert, slug + (knockout ? '-knockout' : ''), PM.compile(demo.sceneOf(i, {knockout})));
     });
   }
   test(`snapshot: ${p.name} (full poster)`, () => {
-    matchSnapshot(assert, 'posters/' + slug, demo.buildPoster(i));
+    matchSnapshot(assert, 'posters/' + slug, demo.posters[i].svg);
   });
 });
 
@@ -28,7 +26,7 @@ const scene = objects => ({width: 200, height: 200, background: '#eee', regions,
 const disc = effects => ({id: 'disc', type: 'circle', cx: 100, cy: 100, r: 80, fill: '#c00', effects});
 
 test('compile is deterministic once IDs are normalized', () => {
-  const s = demo.buildScene(0);
+  const s = demo.sceneOf(0);
   assert.strictEqual(normalizeIds(PM.compile(s)), normalizeIds(PM.compile(s)));
 });
 

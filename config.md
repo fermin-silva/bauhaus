@@ -1,25 +1,136 @@
 # Configuration reference
 
-This page lists every setting, where it lives and what values it accepts. The config nests the same way the poster does, so each level contains the next:
+This page lists every setting, where it lives and what values it accepts. Most callers write one flat **poster spec** (§0) and hand it to `Poster.create(spec)` in `poster.js`. The sections after it describe the lower-level inputs that the facade builds for the two renderers, for custom code.
 
 ```
-canvas            width, height, background
-└─ frame          placement, background, border, sceneBorder
-   └─ layout      type + params
-      ├─ text     title, subtitle, caption, color
-      └─ slots → scenes   (one compiled scene per slot)
+canvas  (palette, size, background)
+└─ frame  (margin, fill, border)
+   └─ padding
+      ├─ text band   ← text
+      └─ cells (cols × rows, with gap)   ← scene, one per cell
 ```
-
-Two renderers read these settings; both use the shared `PosterColor` API for palette references:
 
 | Part | Read by | Entry point |
 |---|---|---|
+| the whole poster spec | `poster.js` | `Poster.create(spec)` or `Poster.render(spec)` |
 | canvas, with frame, layout and text inside | `poster-layout.js` | `PosterLayout.layout(canvas)` then `PosterLayout.compose(resolved, scenes)` |
 | scene | `poster-framework.js` | `PosterMask.compile(scene)` returns an SVG string |
 
-A poster is a canvas plus the scenes placed into its slots. Set the same `palette` on the canvas and each scene to share colors.
+Every value comes from the caller, and nothing is random, so the same config always produces the same poster.
 
-Every value comes from the caller, and nothing is random, so the same config always produces the same poster. Any parameter you leave out falls back to its registry entry's `defaults` (shown as *default* below). `PosterLayout.layout()` with no argument returns an 800×1000 solid canvas holding one full-bleed scene.
+---
+
+## 0. Poster spec (input to `Poster.create`)
+
+One JSON object, at most one level of nesting. Everything is optional except `scene`.
+
+```js
+Poster.create({
+  palette: 'bauhaus',                       // color preset for the whole poster
+  size: [800, 1000],                        // canvas in px
+  background: 'split-h',                    // canvas surface: solid | split-h | split-v
+
+  frame: {
+    margin: .1,                             // canvas edge → frame
+    padding: .07,                           // frame edge → contents
+    gap: .03,                               // space between cells
+    cols: 1, rows: 1,                       // scene cells; scene count = cols × rows
+    fill: true,                             // frame fill
+    border: true,                           // frame outline
+    sceneBorder: false,                     // outline around each scene
+  },
+
+  text: {
+    title: 'KOLLISION', subtitle: 'Primärformen', caption: 'Weimar · 1923',
+    position: 'bottom',                     // top | bottom | none
+    height: .24,                            // share of frame height for the band
+  },
+
+  scene: {                                  // the artwork: plain data, see §4
+    background: [ /* shapes */ ],
+    objects:    [ /* shapes with id and name; first is back, last is front */ ],
+    regions:    { /* A, B, C: shapes */ },
+    rules:      {circle: {A: 'dots', B: 'cutout'}},   // what each region does to each object
+    spacing:    18,                         // pattern spacing
+    knockout:   false,                      // patterns also cut lower objects
+  },
+})
+```
+
+- **Colors are never set directly.** The `palette` assigns them and every part picks a role (paper, ink, …). Changing the palette recolors the whole poster.
+- **Only the canvas has a pixel size.** Scenes are drawn in a fixed 360×450 unit space; each is scaled to cover its cell and clipped.
+- **Lengths are fractions.** `margin`, `padding` and `gap` are fractions of the width; `text.height` is a share of the frame height.
+- **One word, one meaning.** The canvas surface is `background`; the frame's fill is `frame.fill`; a scene's `background` is its own artwork layer.
+
+### Defaults
+
+| Field | Default |
+|---|---|
+| `palette` | `'bauhaus'` |
+| `size` | `[800, 1000]` |
+| `background` | `'solid'` (paper). `split-h` and `split-v` use paper and accent2, split at `at: .5`. |
+| `frame.margin`, `padding`, `gap` | `0` |
+| `frame.cols`, `rows` | `1`, `1` |
+| `frame.fill` | `false`. When `true`: paper. |
+| `frame.border` | `false`. When `true`: ink, width 5. |
+| `frame.sceneBorder` | `false`. When `true`: ink, width 3. |
+| `text.title`, `subtitle`, `caption` | empty (nothing is drawn) |
+| `text.position` | `'bottom'` |
+| `text.height` | `.24` |
+| text color | ink |
+| `scene.rules` | `{}`: every region is `ignore` for every object |
+| `scene.spacing` | `18` |
+| `scene.knockout` | `false` |
+
+`Poster.defaults()` returns this table as a spec (without the scene).
+
+### Field reference
+
+| Field | Type | Meaning |
+|---|---|---|
+| `palette` | preset name or `{role: paint}` | Applied to canvas, frame, text and scene. |
+| `size` | `[w, h]` px | Canvas size. |
+| `background` | `'solid'`, `'split-h'`, `'split-v'`, or `{type, colors, at}` | Canvas surface. `colors` lists palette role names (one for `solid`, two for splits), never hex values; `at` is the split point, 0–1. |
+| `frame.margin` | number or `[top, right, bottom, left]` | Canvas edge → frame, as a fraction of canvas width. Negative values bleed off the edge. |
+| `frame.padding` | number or `[top, right, bottom, left]` | Frame edge → contents, as a fraction of frame width. |
+| `frame.gap` | number | Space between cells, as a fraction of frame width. |
+| `frame.cols`, `frame.rows` | positive integers | Equal scene cells, filled row by row. |
+| `frame.fill`, `border`, `sceneBorder` | boolean | Toggles; colors and widths come from the defaults above. |
+| `text.title`, `subtitle`, `caption` | strings | The words. |
+| `text.position` | `'top'`, `'bottom'`, `'none'` | Where the band goes. `'none'` hides all text, caption included. |
+| `text.height` | number, 0–1 | Share of the frame height the band takes. |
+| `scene` | object, or array of `cols × rows` objects | One scene repeats in every cell; an array fills the cells in order. See §4. |
+
+**Text band and caption.** The band appears at `position` when there is a title or subtitle and takes `text.height` of the frame height; the cells fill the rest. The caption is a small upper-case line at the bottom of the padded area; it takes 9% of the frame height away from the cells. Text that shouldn't show is left empty.
+
+**Margin presets.** `Poster.choices.margin` lists named values for a dropdown: Full bleed (`0`), Centered (`.08`), Deep bottom (`[.07, .07, .2, .07]`) and Corner (`[.08, -.06, .37, .34]`).
+
+### The `Poster` object
+
+```js
+const poster = Poster.create(spec);            // deep-clones the spec
+
+poster.set('scene.rules.circle.A', 'dots');    // write by dotted path; returns the poster
+poster.svg                                     // rendered SVG string (cached until the next change)
+poster.errors                                  // [{path, message}]; empty when valid
+poster.reset();                                // back to the spec it was created from
+poster.moveObject('circle', +1);               // restack one step toward the front
+poster.toJSON();                               // the current spec, to save or share
+poster.values                                  // the spec with every default filled in, for form controls
+poster.objects                                 // [{id, name}]  → rule matrix rows
+poster.regions                                 // ['A', 'B', 'C'] → rule matrix columns
+poster.cell(i)                                 // {objects, regions} of cell i (for a scene array)
+```
+
+`set` stores invalid values too and reports them in `errors`, so a form can show the message beside the field; reading `svg` while `errors` is not empty throws.
+
+| Call | Returns |
+|---|---|
+| `Poster.create(spec)` | a poster object |
+| `Poster.render(spec)` | SVG string; throws on an invalid spec |
+| `Poster.validate(spec)` | `[{path, message}]`: missing scene, unknown fields, palettes, roles, rule choices, object or region ids, out-of-range numbers, a scene array whose length isn't `cols × rows` |
+| `Poster.defaults()` | the defaults as a spec |
+| `Poster.choices` | `{rule, background, palette, position, margin}`, each `[{value, label}]` |
 
 ---
 
@@ -31,9 +142,9 @@ Every value comes from the caller, and nothing is random, so the same config alw
 const palette = 'frankLloydWright';
 const canvas = {
   palette,
-  background: {type: 'splitH', colors: ['$paper', '$accent2']},
+  background: {type: 'split-h', colors: ['$paper', '$accent2']},
   frame: {background: null, border: {color: '$ink', width: 4},
-    layout: {type: 'editorial', text: {title: 'FORM', color: '$ink'}}},
+    layout: {padding: .07, text: {title: 'FORM', color: '$ink'}}},
 };
 const scene = {
   palette,
@@ -57,28 +168,30 @@ const scene = {
 
 `PosterColor.resolve(color, palette)` returns a single literal paint, e.g. `PosterColor.resolve('$primary', 'bauhaus')` returns `'#C8302A'`. Pass a preset name or custom `{role: literalPaint}` map; custom maps can use additional role names. Literal colors, SVG paint keywords, and `null` pass through unchanged. Missing roles throw a clear error. Role values must be literal SVG paints, not aliases.
 
-Set `scene.palette` for `PosterMask` and `canvas.palette` for `PosterLayout`. The renderers resolve color attributes internally when producing SVG; callers do not preprocess scene/canvas objects or hook into SVG code. `layout` preserves the palette for `compose`. No input data is mutated, and text content, IDs and geometry are not inspected. `validate` normalizes scene structure without replacing paints. Colors omitted from a configuration keep the existing registry defaults. Exported SVGs use concrete colors.
+With the poster spec, `palette` is set once and passed to both. At the lower level, set `scene.palette` for `PosterMask` and `canvas.palette` for `PosterLayout`. The renderers resolve color attributes internally when producing SVG; callers do not preprocess scene/canvas objects or hook into SVG code. `layout` preserves the palette for `compose`. No input data is mutated, and text content, IDs and geometry are not inspected. `validate` normalizes scene structure without replacing paints. Colors omitted from a configuration keep the existing registry defaults. Exported SVGs use concrete colors.
 
 `PosterLayout` supports literal paints on its own; palette references require loading `poster-framework.js`, which provides `PosterColor`.
 
-In the demo, the top selector controls all posters and their exports, with the seven swatches beside it. Palette changes preserve each poster's current controls; Reset applies only to that poster.
+In the demo, the top selector controls all posters and their exports, with the seven swatches beside it. Palette changes preserve each poster's current controls; Reset applies only to that poster and keeps the shared palette.
 
 ---
 
 ## 1. Canvas (input to `PosterLayout.layout`)
 
+`Poster` builds this from the spec. Use it directly only in custom code.
+
 ```json
 {
   "width": 800,
   "height": 1000,
-  "background": { "type": "splitH", "colors": ["#f3ebd7", "#1e3431"], "at": 0.62 },
+  "background": { "type": "split-h", "colors": ["#f3ebd7", "#1e3431"], "at": 0.62 },
   "frame": {
-    "placement": { "type": "centered", "margin": 0.1 },
+    "margin": 0.1,
     "background": "#f4ead7",
     "border": { "color": "#1f2422", "width": 5 },
     "sceneBorder": null,
     "layout": {
-      "type": "editorial", "pad": 0.07, "textHeight": 0.24, "textPosition": "bottom", "titleWidth": 0.85,
+      "type": "cells", "padding": 0.07, "gap": 0, "cols": 1, "rows": 1, "textPosition": "bottom", "textHeight": 0.24,
       "text": { "title": "KOLLISION", "subtitle": "Primärformen", "caption": "Bauhaus · Weimar · 1923", "color": "#1f2422" }
     }
   }
@@ -89,15 +202,15 @@ In the demo, the top selector controls all posters and their exports, with the s
 |---|---|---|
 | `width`, `height` | px | 800, 1000 |
 | `background` | `{type, ...}` | `{type: "solid"}` |
-| `frame` | object (§2) | full-bleed frame with a `single` layout |
+| `frame` | object (§2) | full-bleed frame with one cell |
 
 ### Canvas background types (registry `PosterLayout.canvases`)
 
 | `type` | Params (*default*) | Result |
 |---|---|---|
 | `solid` | `color` (*`#f2e8cf`*) | One flat colour |
-| `splitH` | `colors: [top, bottom]` (*`["#f2e8cf", "#dcc9a3"]`*), `at` (*0.5*): split height, 0–1 | Two bands, top and bottom |
-| `splitV` | `colors: [left, right]` (*same*), `at` (*0.5*): split width, 0–1 | Two bands, left and right |
+| `split-h` | `colors: [top, bottom]` (*`["#f2e8cf", "#dcc9a3"]`*), `at` (*0.5*): split height, 0–1 | Two bands, top and bottom |
+| `split-v` | `colors: [left, right]` (*same*), `at` (*0.5*): split width, 0–1 | Two bands, left and right |
 
 You can add more with `PosterLayout.defineCanvas(name, {label, defaults, build(params, {width, height})})`. `build` returns either a colour or a list of rects `[{x, y, width, height, fill}]`.
 
@@ -107,36 +220,13 @@ You can add more with `PosterLayout.defineCanvas(name, {label, defaults, build(p
 
 The frame is a box on the canvas, and its contents are clipped to it. There is exactly one per canvas.
 
-```json
-{
-  "placement": { "type": "offset", "width": 0.7, "height": 0.6, "corner": "top-right", "inset": 0.08, "bleed": 0.05 },
-  "background": null,
-  "border": { "color": "#1f2422", "width": 5 },
-  "sceneBorder": { "color": "#1f2422", "width": 3 },
-  "layout": { "type": "single", "pad": 0 }
-}
-```
-
 | Key | Type | Default | Meaning |
 |---|---|---|---|
-| `placement` | `{type, ...}` | `{type: "fullBleed"}` | Where the frame sits on the canvas |
+| `margin` | number or `[top, right, bottom, left]` | `0` | Canvas edge → frame, fractions of the **canvas width**. Negative values run past the edge; the canvas clips them. |
 | `background` | colour or `null` | `null` | Frame fill. `null` is transparent and lets the canvas show through. **This is the only transparency in the system.** |
 | `border` | `{color, width}` or `null` | `null` | Stroke drawn inside the frame edge |
 | `sceneBorder` | `{color, width}` or `null` | `null` | Stroke drawn inside every scene slot |
-| `layout` | `{type, ..., text}` | `{type: "single"}` | How scenes and text are arranged (§3) |
-
-### Placements (registry `PosterLayout.placements`)
-
-All lengths are fractions of the **canvas width**. A frame may run past the canvas edge, and the canvas clips it.
-
-| `type` | Params (*default*) |
-|---|---|
-| `fullBleed` | none. The frame is the whole canvas. |
-| `centered` | `margin` (*0.1*): the same margin on all sides |
-| `asymmetric` | `top` (*0.07*), `right` (*0.07*), `bottom` (*0.18*), `left` (*0.07*) |
-| `offset` | `width` (*0.7*), `height` (*0.6*) as fractions of the canvas width/height; `corner`: `top-left`, `top-right` (*default*), `bottom-left` or `bottom-right`; `inset` (*0.08*): distance from the edges; `bleed` (*0*): how far it runs off the side |
-
-You can add more with `PosterLayout.definePlacement(name, {label, defaults, build(params, {width, height}) → {x, y, width, height}})`.
+| `layout` | `{type, ..., text}` | `{type: "cells"}` | How scenes and text are arranged (§3) |
 
 ---
 
@@ -144,32 +234,26 @@ You can add more with `PosterLayout.definePlacement(name, {label, defaults, buil
 
 A layout works in **frame-local** coordinates, so it never knows where the frame sits on the canvas. It returns scene `slots` and positioned `text` items. The number of slots is the number of scenes the poster needs. Lengths are fractions of the **frame width**.
 
-```json
-{ "type": "stack", "pad": 0.04, "gap": 0.02, "weights": [2, 1], "caption": true,
-  "text": { "caption": "Bauhaus · Dessau · 1926" } }
-```
+There is one built-in layout, `cells`:
 
-| `type` | Scenes | Params (*default*) | Text used |
-|---|---|---|---|
-| `single` | 1 | `pad` (*0*) | none |
-| `editorial` | 1 | `pad` (*0.07*), `textHeight` (*0.24*): share of frame height, `textPosition`: `bottom` (*default*) or `top`, `titleWidth` (*0.85*) | title, subtitle |
-| `stack` | `weights.length` | `pad` (*0*), `gap` (*0*), `weights` (*[1, 1]*): relative heights, `caption` (*false*) | caption, if `caption: true` |
-| `grid` | `cols × rows` | `pad` (*0*), `gap` (*0*), `cols` (*2*), `rows` (*2*) | none |
-| `minimal` | 1 | `size` (*0.4*): scene width, `aspect` (*1.25*): height ÷ width, `cx` (*0.5*), `cy` (*0.4*): scene centre as fractions of frame width/height, `pad` (*0.08*): caption margin, `caption` (*false*) | caption, if `caption: true` |
+| Param (*default*) | Meaning |
+|---|---|
+| `padding` (*0*) | Number or `[top, right, bottom, left]`: frame edge → contents |
+| `gap` (*0*) | Space between cells |
+| `cols`, `rows` (*1*, *1*) | Equal cells, filled row by row |
+| `textPosition` (*`bottom`*) | `top`, `bottom` or `none` (no text at all) |
+| `textHeight` (*0.24*) | Share of the frame height for the title band, used when there is a title or subtitle |
+| `titleWidth` (*0.85*) | Max title width, as a share of the inner width |
 
-You can add more with `PosterLayout.defineLayout(name, {label, defaults, build(params, {width, height, text, ink}) → {slots, text}})`. `ctx.text` holds the words and `ctx.ink` holds `text.color`. The building blocks are in `PosterLayout.kit`: `slot`, `title`, `subtitle` and `fitSize`.
+The caption, when set, is a line at the bottom of the padded area that takes 9% of the frame height.
 
-Placement and layout are independent, so any placement works with any layout.
+You can add more with `PosterLayout.defineLayout(name, {label, defaults, build(params, {width, height, text, ink}) → {slots, text}})`. `ctx.text` holds the words and `ctx.ink` holds `text.color`. The building blocks are in `PosterLayout.kit`: `slot`, `title`, `subtitle`, `fitSize` and `sides`.
 
 ### Text (`canvas.frame.layout.text`)
 
-```json
-{ "title": "KOLLISION", "subtitle": "Primärformen", "caption": "Bauhaus · Weimar · 1923", "color": "#1f2422" }
-```
-
 | Key | Default | Meaning |
 |---|---|---|
-| `title`, `subtitle`, `caption` | `""` | Words. Each layout uses only the fields listed in the table above. |
+| `title`, `subtitle`, `caption` | `""` | Words. Empty fields are not drawn. |
 | `color` | `#1f2422` | Colour of all text |
 
 Title and subtitle shrink to fit their space. Subtitles and captions are set in upper case.
@@ -212,6 +296,26 @@ A scene is self-contained artwork with its own viewBox. When composed, it is sca
 | `regions` | `{name: shape}` | Mask areas that effects refer to |
 | `patterns` | `{name: {type, ...}}` | Pattern definitions that `pattern` effects refer to |
 | `objects` | list of shapes plus `id` and `effects` | Painted in order: first is at the back, last at the front |
+| `rules` | `{objectId: {regionId: rule}}` | Optional shorthand for effects (below) |
+| `spacing` | number (*18*) | Pattern spacing, used with `rules` |
+| `knockout` | boolean (*false*) | With `rules`: patterns cut through lower objects |
+
+In a poster spec, `width`, `height`, `label` and `palette` are supplied by `Poster`; a spec scene carries only artwork and rules.
+
+### Rules
+
+A rule is one value per object and region, either a string or an object:
+
+```json
+"rules": {
+  "circle":   { "A": "dots",    "B": "ignore", "C": "cutout" },
+  "diagonal": { "A": "outline", "B": { "mode": "outline", "color": "$accent", "width": 8 }, "C": "ignore" }
+}
+```
+
+- **String:** `ignore`, `cutout`, `inside`, `fill`, `outline` or a pattern name, with the default look: outline `{color: '$paper', width: 5}`, fill `{color: '$accent'}`, patterns with radius `.22 × spacing` and stroke width `2.5`. Patterns get `knockout: 'below'` when the scene's `knockout` is on.
+- **Object:** `{mode, ...params}` overrides only the params it names. `mode` may be a pattern name.
+- The default look uses palette roles, so a scene with rules needs a palette. Rules are appended to any hand-written `effects`. `PosterMask.expandRules(scene)` returns the expanded scene.
 
 ### Shapes (registry `PosterMask.shapes`)
 
@@ -253,37 +357,17 @@ You can add more with `PosterMask.defineShape`, `definePattern` and `defineEffec
 
 ## 5. The `index.html` examples (demo only)
 
-Each example is plain data that combines the parts above, plus a `rules` table that is shorthand for effects:
+`index.html` keeps one `examples` array. Each entry is `{name, note, spec}`: `name` and `note` belong to the page's card, and `spec` is a poster spec (§0) with the scene written inline. Layout fields come first and list only what differs from the defaults; the scene comes last.
 
-```json
-{
-  "name": "Primary Collision",
-  "note": "Interlocking primitives",
-  "canvas": {
-    "width": 800, "height": 1000,
-    "background": { "type": "solid", "color": "#f0e5ca" },
-    "frame": {
-      "placement": { "type": "fullBleed" }, "background": null, "border": null, "sceneBorder": null,
-      "layout": { "type": "single", "pad": 0,
-        "text": { "title": "KOLLISION", "subtitle": "Primärformen", "caption": "Bauhaus · Weimar · 1923", "color": "#1f2422" } }
-    }
-  },
-  "scene": {
-    "background": "…", "objects": ["…"], "regions": { "A": "…", "B": "…", "C": "…" },
-    "rules": { "circle": { "A": "dots", "B": "ignore", "C": "cutout" } }
-  }
-}
+```js
+{name: 'Orbit & Echo', note: 'Offset discs and rotations', spec: {
+  // layout
+  background: {type: 'solid', colors: ['secondary']},
+  frame: {margin: .08, padding: .07, fill: true},
+  text: {title: 'ORBIT', subtitle: 'Kreis und Bahn'},
+  // scene
+  scene: {background: '$paper', objects: [/* … */], regions: {/* … */}, rules: {/* … */}},
+}}
 ```
 
-- `rules[objectId][region]` is an effect mode (`ignore`, `cutout`, `inside`, `fill` or `outline`) or a pattern name. `buildScene(i)` turns it into `effects` and adds every pattern to `patterns`. The look of outline, recolour and patterns comes from the shared `style` block.
-- The card controls edit a per-card copy of the example:
-  - canvas background type
-  - frame placement and layout
-  - frame background, border and scene border toggles
-  - the effect for each object and region
-  - knockout (`below` vs `none`)
-  - pattern spacing
-  - object order
-  - mask guides
-- Each type dropdown restores the example's settings when you return to its original type. For other types the framework supplies defaults, and the demo chooses `$paper` and `$accent2` for canvas colors. A layout switch keeps the example's `text`.
-- `buildPoster(i)` calls `layout(canvas)` and gives `compose` a callback that compiles a fresh scene for each slot.
+Each card holds `Poster.create(spec)`. Every control writes one value with `poster.set(path, value)` and re-renders `poster.svg`; dropdowns come from `Poster.choices`, the rule matrix from `poster.objects` and `poster.regions`, stack order from `poster.moveObject`, and Reset from `poster.reset()`. Mask guides read `poster.spec.scene.regions` and are never exported.

@@ -21,16 +21,30 @@ function loadPosterLayout(withColors = false) {
   return ctx.window.PosterLayout;
 }
 
+// All three runtime files in one window, as index.html loads them.
+function loadPoster() {
+  const ctx = {window: {}};
+  for (const file of ['poster-framework.js', 'poster-layout.js', 'poster.js'])
+    vm.runInNewContext(fs.readFileSync(path.join(ROOT, file), 'utf8'), ctx);
+  return ctx.window;
+}
+
 // Evaluates the demo data portion of index.html (everything before the UI banner)
-// so snapshots track the real six scenes instead of a copy.
+// so snapshots track the real six examples instead of a copy.
+// sceneOf(i) is example i's scene as PosterMask compiles it on the bauhaus palette.
 function loadDemo() {
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   const script = html.split('<script>')[1].split('</script>')[0];
   const dataOnly = script.split(/\/\* =+\n \* UI —/)[0];
-  const ctx = {structuredClone, document: null, PosterColor: loadPosterColor(), PosterMask: loadPosterMask(), PosterLayout: loadPosterLayout(true)};
-  vm.runInNewContext(dataOnly + ';this.examples=examples;this.state=state;this.buildScene=buildScene;this.buildPoster=buildPoster;this.setPalette=value=>{selectedPalette=value};', ctx);
+  const ctx = {...loadPoster()};
+  vm.runInNewContext(dataOnly + ';this.examples=examples;this.posters=posters;', ctx);
+  ctx.sceneOf = (i, extra = {}) => ({...ctx.examples[i].spec.scene, palette: 'bauhaus', width: 360, height: 450, label: ctx.examples[i].name, ...extra});
   return ctx;
 }
+
+// Fixed role map for new tests, so tweaking a real palette never breaks them.
+const testPalette = {paper: '#ffffff', ink: '#000000', primary: '#ff0000', secondary: '#0000ff',
+  tertiary: '#ffff00', accent: '#ff8800', accent2: '#888888'};
 
 // compile() uses random 'pm' ID prefixes; rename them by first appearance.
 function normalizeIds(svg) {
@@ -53,4 +67,4 @@ function matchSnapshot(assert, name, svg) {
   assert.strictEqual(pretty, fs.readFileSync(file, 'utf8'), `snapshot mismatch: ${name} (UPDATE=1 to accept)`);
 }
 
-module.exports = {loadPosterColor, loadPosterMask, loadPosterLayout, loadDemo, normalizeIds, matchSnapshot};
+module.exports = {loadPosterColor, loadPosterMask, loadPosterLayout, loadPoster, loadDemo, testPalette, normalizeIds, matchSnapshot};

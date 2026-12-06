@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000" role="img" aria-label="Type &amp; Geometry" preserveAspectRatio="xMidYMid meet">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000" role="img" aria-label="Poster" preserveAspectRatio="xMidYMid meet">
 <rect x="0" y="0" width="800" height="620" fill="#F5F2E8"/>
 <rect x="0" y="620" width="800" height="380" fill="#1A1A18"/>
-<svg x="56" y="56" width="688" height="784" overflow="hidden" data-frame="asymmetric">
+<svg x="56" y="56" width="688" height="784" overflow="hidden">
 <rect x="0" y="0" width="688" height="784" fill="#F5F2E8"/>
 <svg x="34.4" y="34.4" width="619.2" height="715.2" viewBox="0 0 360 450" preserveAspectRatio="xMidYMid slice" overflow="hidden" data-slot="0">
 <defs>
@@ -139,6 +139,6 @@
 </g>
 </g>
 </svg>
-<rect x="36.4" y="36.4" width="615.2" height="711.2" fill="none" stroke="#1A1A18" stroke-width="4"/>
+<rect x="35.9" y="35.9" width="616.2" height="712.2" fill="none" stroke="#1A1A18" stroke-width="3"/>
 </svg>
 </svg>
