@@ -1,10 +1,11 @@
 /**
- * PosterLayout 0.4 — canvas / frame / layout composition for PosterMask scenes.
+ * PosterLayout 0.5 — canvas / frame / layout composition for PosterMask scenes.
  *
  * Works standalone with literal paints; palette references use PosterColor
  * from poster-framework.js. Otherwise independent: this file never builds or compiles
  * scenes, and it contains NO randomness or examples. Every value
  * comes from the caller; the same canvas always yields the same poster.
+ * Most callers use the flat spec in poster.js, which builds this canvas.
  *
  *   layout(canvas)            -> resolved canvas (plain data: boxes in px)
  *   compose(resolved, scenes) -> final SVG string
@@ -12,22 +13,20 @@
  *   Each embedded scene root has a zero-based data-slot attribute.
  *
  * FILE LAYOUT (top to bottom)
- *   1. CANVASES    — canvas background types            (solid, splitH, splitV)
- *   2. PLACEMENTS  — frame property: where it sits   (fullBleed, centered, asymmetric, offset)
- *   3. LAYOUTS     — frame property: how it arranges (single, editorial, stack, grid, minimal)
- *                    its scenes and editorial text
- *   4. LAYOUT KIT  — slot(), title(), subtitle(): building blocks for layouts
- *   5. CORE        — layout(), compose(), markup helpers (rarely changes)
+ *   1. CANVASES    — canvas background types            (solid, split-h, split-v)
+ *   2. LAYOUTS     — how the frame arranges its scenes and text (cells)
+ *   3. LAYOUT KIT  — slot(), title(), subtitle(), sides(): building blocks for layouts
+ *   4. CORE        — layout(), compose(), markup helpers (rarely changes)
  * Each entry: { label, defaults, build(params, ctx) }. Missing params fall
- * back to `defaults`. Lengths are fractions: placements of the canvas width,
- * layout padding/gaps of the frame width.
+ * back to `defaults`. Lengths are fractions: the frame margin of the canvas
+ * width, layout padding/gaps of the frame width.
  * To add one, add an entry to its table below, or call
- * PosterLayout.defineCanvas / definePlacement / defineLayout from outside
+ * PosterLayout.defineCanvas / defineLayout from outside
  * (PosterLayout.kit exposes the layout kit for external layouts).
  *
  * MODEL (each level contains the next)
  *   canvas  the poster surface: size + background. Contains exactly one frame.
- *   frame   placement, background, border, scene border. Contains the layout;
+ *   frame   margin, background, border, scene border. Contains the layout;
  *           its contents are clipped to its bounds.
  *   layout  arranges scene slots and its text, in FRAME-LOCAL coordinates.
  *   scene   any SVG with a viewBox, cover-scaled and clipped into its slot
@@ -37,14 +36,15 @@
  * {
  *   width: 800, height: 1000,
  *   palette: 'bauhaus' | {role: literalPaint}, // optional shared color selection
- *   background: {type: 'solid', color} | {type: 'splitH'|'splitV', colors: [a, b], at: .5},
+ *   background: {type: 'solid', color} | {type: 'split-h'|'split-v', colors: [a, b], at: .5},
  *   frame: {
- *     placement: {type: 'centered', margin: .1},
+ *     margin: .1 | [top, right, bottom, left],  // canvas edge -> frame; negative bleeds
  *     background: '#hex' | null,
  *     border: {color, width} | null,        // around the frame
  *     sceneBorder: {color, width} | null,   // around every scene slot
  *     layout: {
- *       type: 'editorial', pad: .07, textHeight: .24, textPosition: 'bottom',
+ *       type: 'cells', padding: .07, gap: 0, cols: 1, rows: 1,
+ *       textPosition: 'bottom', textHeight: .24,
  *       text: {title, subtitle, caption, color: '#1f2422'},
  *     },
  *   },
@@ -53,7 +53,7 @@
  * RESOLVED CANVAS (output of layout, input of compose) — same nesting, in px
  * {
  *   palette?, width, height, background: '#hex' | [{x,y,width,height,fill}],
- *   frame: {placement, x, y, width, height, background, border, sceneBorder,
+ *   frame: {margin, x, y, width, height, background, border, sceneBorder,
  *     layout: {type,
  *       slots: [{x,y,width,height, align:'xMidYMid'}],
  *       text:  [{role, text, x, y, fontSize, fontWeight, letterSpacing, fill, anchor}]}}
@@ -75,7 +75,7 @@
       build: p => p.color,
     },
     /** Two bands stacked top/bottom.  params: colors [top, bottom], at = split height (0–1) */
-    splitH: {
+    'split-h': {
       label: 'Split horizontal', defaults: {colors: ['#f2e8cf', '#dcc9a3'], at: .5},
       build: ({colors: [a, b], at}, {width, height}) => [
         {x: 0, y: 0, width, height: height * at, fill: a},
@@ -83,7 +83,7 @@
       ],
     },
     /** Two bands side by side.  params: colors [left, right], at = split width (0–1) */
-    splitV: {
+    'split-v': {
       label: 'Split vertical', defaults: {colors: ['#f2e8cf', '#dcc9a3'], at: .5},
       build: ({colors: [a, b], at}, {width, height}) => [
         {x: 0, y: 0, width: width * at, height, fill: a},
@@ -93,142 +93,53 @@
   };
 
   /* ======================================================================
-   * 2. PLACEMENTS — where the frame sits on the canvas.
-   * build(params, {width, height}) -> {x, y, width, height} in canvas units.
-   * All lengths are fractions of the canvas WIDTH. A frame may extend past
-   * the canvas; the canvas clips it.
-   * ==================================================================== */
-  const PLACEMENTS = {
-    /** Frame covers the whole canvas. */
-    fullBleed: {
-      label: 'Full bleed', defaults: {},
-      build: (p, {width, height}) => ({x: 0, y: 0, width, height}),
-    },
-    /** Same margin on all four sides.  params: margin */
-    centered: {
-      label: 'Centered', defaults: {margin: .1},
-      build: ({margin}, {width, height}) => {
-        const m = width * margin;
-        return {x: m, y: m, width: width - 2 * m, height: height - 2 * m};
-      },
-    },
-    /** Independent margin per side (typically a deeper bottom).  params: top, right, bottom, left */
-    asymmetric: {
-      label: 'Asymmetric', defaults: {top: .07, right: .07, bottom: .18, left: .07},
-      build: ({top, right, bottom, left}, {width, height}) => ({
-        x: width * left, y: width * top,
-        width: width * (1 - left - right), height: height - width * (top + bottom),
-      }),
-    },
-    /**
-     * A smaller frame pushed into one corner.
-     * params: width, height (fractions of canvas width/height),
-     *         corner 'top-left'|'top-right'|'bottom-left'|'bottom-right',
-     *         inset = distance from the edges, bleed = how far it runs off the side edge
-     */
-    offset: {
-      label: 'Offset', defaults: {width: .7, height: .6, corner: 'top-right', inset: .08, bleed: 0},
-      build: (p, {width, height}) => {
-        const w = width * p.width, h = height * p.height, inset = width * p.inset, bleed = width * p.bleed;
-        const right = p.corner.endsWith('right'), bottom = p.corner.startsWith('bottom');
-        return {x: right ? width - w + bleed : inset - bleed, y: bottom ? height - h - inset : inset, width: w, height: h};
-      },
-    },
-  };
-
-  /* ======================================================================
-   * 3. LAYOUTS — how the frame arranges its scenes and text.
+   * 2. LAYOUTS — how the frame arranges its scenes and text.
    * build(params, {width, height, text, ink}) -> {slots: [slot], text: [textItem]}
    * width/height are the FRAME size and every result is frame-local.
-   * Lengths (pad, gap, size) are fractions of the frame WIDTH.
    * The number of slots is the number of scenes the layout needs.
-   * Use the LAYOUT KIT (section 4) for slots and type.
+   * Use the LAYOUT KIT (section 3) for slots and type.
    * ==================================================================== */
   const LAYOUTS = {
     /**
-     * One scene filling the frame.                                   1 scene
-     * params: pad = margin around the scene
+     * Equal cells (filled row by row) plus an optional text band and caption.
+     * params: padding = number or [top, right, bottom, left], fractions of frame width
+     *         gap = space between cells (fraction of frame width), cols, rows
+     *         textPosition 'top'|'bottom'|'none', textHeight = share of frame height
+     *         for the band, titleWidth = max title width (share of inner width)
+     * The band appears when there is a title or subtitle; the caption is a small
+     * line at the bottom of the padded area. 'none' hides all text.
      */
-    single: {
-      label: 'Single scene', defaults: {pad: 0},
-      build: ({pad}, {width, height}) => {
-        const p = width * pad;
-        return {slots: [slot(p, p, width - 2 * p, height - 2 * p)], text: []};
-      },
-    },
-    /**
-     * Scene plus a title/subtitle block, magazine-cover style.        1 scene
-     * params: pad, textHeight = share of frame height for text,
-     *         textPosition 'top'|'bottom', titleWidth = max title width (share of inner width)
-     */
-    editorial: {
-      label: 'Editorial', defaults: {pad: .07, textHeight: .24, textPosition: 'bottom', titleWidth: .85},
-      build: ({pad, textHeight, textPosition, titleWidth}, {width, height, text, ink}) => {
-        const p = width * pad, innerW = width - 2 * p;
-        const textH = height * textHeight, sceneH = height - 2 * p - textH;
-        const top = textPosition === 'top';
-        const ty = top ? p : p + sceneH + textH * .18;
-        const t = title(text.title, p, ty, innerW * titleWidth, textH * .5, ink);
-        const s = subtitle(text.subtitle, p, t.y + t.fontSize * .35, innerW * .9, t.fontSize * .32, ink);
-        return {slots: [slot(p, top ? p + textH : p, innerW, sceneH)], text: [t, s]};
-      },
-    },
-    /**
-     * Scenes stacked vertically, one per weight.             weights.length scenes
-     * params: pad, gap, weights = relative heights (e.g. [2, 1]),
-     *         caption = show text.caption under the stack
-     */
-    stack: {
-      label: 'Stacked scenes', defaults: {pad: 0, gap: 0, weights: [1, 1], caption: false},
-      build: ({pad, gap, weights, caption}, {width, height, text, ink}) => {
-        const p = width * pad, g = width * gap, n = weights.length;
-        const withCaption = caption && text.caption;
-        const capH = withCaption ? height * .09 : 0;
-        const innerW = width - 2 * p, avail = height - 2 * p - capH - g * (n - 1);
-        const total = weights.reduce((a, b) => a + b, 0);
-        let y = p;
-        const slots = weights.map(wt => {
-          const h = avail * wt / total, s = slot(p, y, innerW, h);
-          y += h + g;
-          return s;
-        });
-        const txt = withCaption ? [subtitle(text.caption, p, height - p - capH * .75, innerW * .8, capH * .45, ink)] : [];
-        return {slots, text: txt};
-      },
-    },
-    /**
-     * Equal cells, filled row by row.                          cols × rows scenes
-     * params: pad, gap, cols, rows
-     */
-    grid: {
-      label: 'Grid', defaults: {pad: 0, gap: 0, cols: 2, rows: 2},
-      build: ({pad, gap, cols, rows}, {width, height}) => {
-        const p = width * pad, g = width * gap;
-        const cw = (width - 2 * p - g * (cols - 1)) / cols, ch = (height - 2 * p - g * (rows - 1)) / rows;
-        const slots = [];
+    cells: {
+      label: 'Cells', defaults: {padding: 0, gap: 0, cols: 1, rows: 1, textPosition: 'bottom', textHeight: .24, titleWidth: .85},
+      build: ({padding, gap, cols, rows, textPosition, textHeight, titleWidth}, {width, height, text, ink}) => {
+        const [pt, pr, pb, pl] = sides(padding).map(v => v * width), g = width * gap;
+        const innerW = width - pl - pr, shown = textPosition !== 'none';
+        const band = shown && (text.title || text.subtitle), caption = shown && text.caption;
+        const textH = band ? height * textHeight : 0, capH = caption ? height * .09 : 0;
+        const cellsH = height - pt - pb - textH - capH, top = textPosition === 'top';
+        const y0 = top ? pt + textH : pt;
+        const cw = (innerW - g * (cols - 1)) / cols, ch = (cellsH - g * (rows - 1)) / rows;
+        const slots = [], txt = [];
         for (let r = 0; r < rows; r++)
-          for (let c = 0; c < cols; c++) slots.push(slot(p + c * (cw + g), p + r * (ch + g), cw, ch));
-        return {slots, text: []};
-      },
-    },
-    /**
-     * One small scene floating in empty space.                        1 scene
-     * params: size = scene width, aspect = height/width, cx, cy = scene center
-     *         (fractions of frame width/height), pad = caption margin, caption
-     */
-    minimal: {
-      label: 'Minimal', defaults: {pad: .08, size: .4, aspect: 1.25, cx: 1 / 2, cy: 2 / 5, caption: false},
-      build: ({pad, size, aspect, cx, cy, caption}, {width, height, text, ink}) => {
-        const w = width * size, h = w * aspect, p = width * pad;
-        const txt = caption && text.caption ? [subtitle(text.caption, p, height - p - width * .03, width * .5, width * .022, ink)] : [];
-        return {slots: [slot(width * cx - w / 2, height * cy - h / 2, w, h)], text: txt};
+          for (let c = 0; c < cols; c++) slots.push(slot(pl + c * (cw + g), y0 + r * (ch + g), cw, ch));
+        if (band) {
+          const t = title(text.title, pl, top ? pt : pt + cellsH + textH * .18, innerW * titleWidth, textH * .5, ink);
+          txt.push(t, subtitle(text.subtitle, pl, t.y + t.fontSize * .35, innerW * .9, t.fontSize * .32, ink));
+        }
+        if (caption) txt.push(subtitle(text.caption, pl, height - pb - capH * .75, innerW * .8, capH * .45, ink));
+        return {slots, text: txt.filter(t => t.text)};
       },
     },
   };
 
   /* ======================================================================
-   * 4. LAYOUT KIT — building blocks for layout build() functions.
+   * 3. LAYOUT KIT — building blocks for layout build() functions.
    * ==================================================================== */
+
+  /** A length given as one number or [top, right, bottom, left]. */
+  function sides(v) {
+    return Array.isArray(v) ? [0, 1, 2, 3].map(i => v[i] || 0) : [v, v, v, v];
+  }
 
   /** A scene box. extra: {align}. */
   function slot(x, y, width, height, extra) {
@@ -253,7 +164,7 @@
   }
 
   /* ======================================================================
-   * 5. CORE
+   * 4. CORE
    * ==================================================================== */
   const FONT = "'Helvetica Neue', Helvetica, Arial, sans-serif";
 
@@ -276,18 +187,23 @@
     return def.build({...def.defaults, ...spec}, ctx);
   };
 
+  // Frame box from its margin (fractions of canvas width; negative bleeds).
+  function place(margin, width, height) {
+    const [top, right, bottom, left] = sides(margin);
+    return {x: width * left, y: width * top, width: width * (1 - left - right), height: height - width * (top + bottom)};
+  }
+
   function layout(canvas = {}) {
     const width = canvas.width || 800, height = canvas.height || 1000;
     const frame = canvas.frame || {};
-    const placement = frame.placement || {type: 'fullBleed'};
-    const {text: words, ...arrangement} = {type: 'single', ...frame.layout};
+    const {text: words, ...arrangement} = {type: 'cells', ...frame.layout};
     const {color: ink, ...text} = {title: '', subtitle: '', caption: '', color: '#1f2422', ...words};
-    const box = run(PLACEMENTS, 'placement', placement, {width, height});
+    const margin = frame.margin || 0, box = place(margin, width, height);
     return {
       ...(canvas.palette !== undefined ? {palette: canvas.palette} : {}),
       width, height, background: run(CANVASES, 'canvas', canvas.background || {type: 'solid'}, {width, height}),
       frame: {
-        placement: placement.type, ...box, background: frame.background || null, border: frame.border || null,
+        margin, ...box, background: frame.background || null, border: frame.border || null,
         sceneBorder: frame.sceneBorder || null,
         layout: {type: arrangement.type, ...run(LAYOUTS, 'layout', arrangement, {width: box.width, height: box.height, text, ink})},
       },
@@ -345,7 +261,7 @@
     body += text.map(t => textSVG(t, paint)).join('');
     if (frame.border) body += inset({x: 0, y: 0, width: frame.width, height: frame.height}, frame.border, paint);
     // The frame is its own viewport so its contents clip to its bounds.
-    const frameSVG = tag('svg', {x: frame.x, y: frame.y, width: frame.width, height: frame.height, overflow: 'hidden', 'data-frame': frame.placement}, body);
+    const frameSVG = tag('svg', {x: frame.x, y: frame.y, width: frame.width, height: frame.height, overflow: 'hidden'}, body);
 
     return tag('svg', {
       xmlns: 'http://www.w3.org/2000/svg', viewBox: `0 0 ${W} ${H}`, width: W, height: H,
@@ -360,10 +276,10 @@
   };
 
   root.PosterLayout = Object.freeze({
-    layout, compose, version: '0.4.0',
-    kit: Object.freeze({slot, title, subtitle, fitSize}),
-    canvases: CANVASES, placements: PLACEMENTS, layouts: LAYOUTS,
-    list: () => ({canvases: Object.keys(CANVASES), placements: Object.keys(PLACEMENTS), layouts: Object.keys(LAYOUTS)}),
-    defineCanvas: define(CANVASES), definePlacement: define(PLACEMENTS), defineLayout: define(LAYOUTS),
+    layout, compose, version: '0.5.0',
+    kit: Object.freeze({slot, title, subtitle, fitSize, sides}),
+    canvases: CANVASES, layouts: LAYOUTS,
+    list: () => ({canvases: Object.keys(CANVASES), layouts: Object.keys(LAYOUTS)}),
+    defineCanvas: define(CANVASES), defineLayout: define(LAYOUTS),
   });
 })(window);

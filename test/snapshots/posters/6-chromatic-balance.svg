@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000" role="img" aria-label="Chromatic Balance" preserveAspectRatio="xMidYMid meet">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000" role="img" aria-label="Poster" preserveAspectRatio="xMidYMid meet">
 <rect x="0" y="0" width="800" height="1000" fill="#F5F2E8"/>
-<svg x="0" y="0" width="800" height="1000" overflow="hidden" data-frame="fullBleed">
-<svg x="216" y="170" width="368" height="460" viewBox="0 0 360 450" preserveAspectRatio="xMidYMid slice" overflow="hidden" data-slot="0">
+<svg x="0" y="0" width="800" height="1000" overflow="hidden">
+<svg x="216" y="168" width="368" height="462" viewBox="0 0 360 450" preserveAspectRatio="xMidYMid slice" overflow="hidden" data-slot="0">
 <defs>
 <clipPath id="ID0-region-A" clipPathUnits="userSpaceOnUse">
 <rect fill="white" x="34" y="117" width="178" height="184"/>
@@ -138,6 +138,6 @@
 </g>
 </g>
 </svg>
-<text x="64" y="926.08" fill="#1A1A18" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="17.6" font-weight="500" letter-spacing="5.28" text-anchor="start" data-role="subtitle">FORM UND FARBE</text>
+<text x="216" y="670.79" fill="#1A1A18" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="22.86" font-weight="500" letter-spacing="6.86" text-anchor="start" data-role="subtitle">FORM UND FARBE</text>
 </svg>
 </svg>

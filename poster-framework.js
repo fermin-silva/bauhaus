@@ -1,5 +1,5 @@
 /**
- * PosterMask 1.2 — dependency-free declarative SVG scene compiler.
+ * PosterMask 1.3 — dependency-free declarative SVG scene compiler.
  *
  * This file contains NO poster examples, UI, or sample data.
  * It can be used from any plain browser page via <script src="poster-framework.js">.
@@ -23,6 +23,7 @@
  * PUBLIC API: window.PosterMask
  *   compile(scene) -> SVG string        render(scene, el) -> <svg>
  *   download(scene, filename)           validate(scene) -> normalized objects
+ *   expandRules(scene)                  -> scene with `rules` turned into objects[].effects
  *   shape(type, props)                  -> object/region with the shape's defaults applied
  *   pattern(type, props)                -> pattern definition with the pattern's defaults applied
  *   effect(mode, region, props)         -> effect entry, e.g. effect('pattern','A',{pattern:'dots'})
@@ -46,6 +47,15 @@
  *       ] }
  *   ]
  * }
+ *
+ * RULES (optional, the form-friendly alternative to writing effects by hand)
+ * {
+ *   ...scene, rules: {objectId: {regionId: rule}}, spacing: 18, knockout: false,
+ * }
+ * A rule is a string ('ignore', 'cutout', 'inside', 'fill', 'outline' or a
+ * pattern name) or {mode, ...params} to override the default look. The
+ * default look uses palette roles (see RULE_LOOKS), so the scene needs a
+ * palette. Rules are appended to any hand-written objects[].effects.
  *
  * Effects are local to objects by default. A pattern can optionally carry
  * knockout:'below': the area assigned to that pattern cuts through ALL lower
@@ -210,6 +220,16 @@
   };
 
   /* ======================================================================
+   * 3b. RULE LOOKS — the default look of a string rule, as palette roles.
+   * Pattern marks scale with the scene's spacing.
+   * ==================================================================== */
+  const RULE_LOOKS = {
+    outline: {color: '$paper', width: 5},
+    fill: {color: '$accent'},
+  };
+  const PATTERN_LOOK = {radius: .22, strokeWidth: 2.5};   // radius is a fraction of spacing
+
+  /* ======================================================================
    * 4. CORE — framework internals. Normally nothing below needs to change
    * when adding shapes, patterns or effects.
    * ==================================================================== */
@@ -229,7 +249,33 @@
     return tag('pattern', {id, patternUnits: 'userSpaceOnUse', width: spacing, height: spacing}, def.render({spacing, stroke, r, color, p}));
   }
 
+  // One rule (string or {mode, ...params}) -> one effect entry.
+  function ruleToEffect(region, rule, knockout) {
+    const {mode, ...params} = typeof rule === 'string' ? {mode: rule} : rule || {};
+    if (PATTERNS[mode]) return ruleToEffect(region, {mode: 'pattern', pattern: mode, ...params}, knockout);
+    if (!EFFECTS[mode]) throw new Error(`Unsupported rule: ${mode}`);
+    const look = mode === 'pattern' ? {knockout: knockout ? 'below' : 'none'} : RULE_LOOKS[mode];
+    return {region, mode, ...EFFECTS[mode].defaults, ...look, ...params};
+  }
+
+  function expandRules(scene) {
+    if (!scene || scene.rules === undefined) return scene;
+    const {rules, spacing = 18, knockout = false, ...rest} = scene;
+    for (const id of Object.keys(rules || {}))
+      if (!scene.objects?.some(o => o.id === id)) throw new Error(`Unknown object in rules: ${id}`);
+    const patterns = Object.fromEntries(Object.entries(PATTERNS).map(([name, def]) => [name,
+      {type: name, ...def.defaults, spacing, radius: spacing * PATTERN_LOOK.radius, strokeWidth: PATTERN_LOOK.strokeWidth}]));
+    return {
+      ...rest, patterns: {...patterns, ...scene.patterns},
+      objects: (scene.objects || []).map(o => ({
+        ...o, effects: [...(o.effects || []),
+          ...Object.entries(rules?.[o.id] || {}).map(([region, rule]) => ruleToEffect(region, rule, knockout))],
+      })),
+    };
+  }
+
   function normalize(scene) {
+    scene = expandRules(scene);
     if (!scene || !Array.isArray(scene.objects)) throw new Error('scene.objects must be an array');
     const regionMap = scene.regions || {};
     const ids = new Set();
@@ -248,6 +294,7 @@
   }
 
   function compile(scene) {
+    scene = expandRules(scene);
     const objects = normalize(scene);
     const color = value => resolveColor(value, scene.palette);
     function geometry(item, fill) {
@@ -393,8 +440,8 @@
   };
 
   root.PosterMask = Object.freeze({
-    compile, render, download, validate: normalize, version: '1.2.0',
-    shape, pattern, effect,
+    compile, render, download, validate: normalize, version: '1.3.0',
+    expandRules, shape, pattern, effect,
     shapes: SHAPES, patterns: PATTERNS, effects: EFFECTS,
     list: () => ({shapes: Object.keys(SHAPES), patterns: Object.keys(PATTERNS), effects: Object.keys(EFFECTS)}),
     defineShape: define(SHAPES, 'Shape', 'render'),
